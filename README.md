@@ -26,6 +26,26 @@
 
 ---
 
+## Official submission checklist (Hack2skill · Challenge 02)
+
+| Official requirement | Where it is in this repo |
+|---|---|
+| *A pipeline that generates synthetic images and visual questions* | `pixelproof/generators/` (7 families) + `pixelproof/factory.py` → `bench/images/`, `bench/questions.jsonl` (252 images, 1,098 questions) |
+| *Verified answers to evaluate model responses* | answers computed from the scene spec **and** re-derived from pixels (`verify()` in every generator); `pixelproof/grading.py` scores replies automatically |
+| *A testing framework that reveals where multimodal AI succeeds or struggles* | `eval`, `diagnose`, `probes`, `report` → per-family / skill / difficulty accuracy, error taxonomy, counterfactual probes (`bench/report.html`) |
+| *Example: bar chart with known values → tallest bar → auto-verify* | [`samples/README.md` §1](samples/README.md): exactly this, with real model answers and the pixel evidence |
+| **Working AI solution** | `python -m pixelproof demo` / `serve` (playground) / Docker; real VLMs evaluated offline |
+| **Source code** | this repository (MIT) |
+| **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile` |
+| **Sample outputs** | [`samples/README.md`](samples/README.md) (one verified task per family with model answers), `bench/`, `bench/report.html` |
+| **Validation evidence** | `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 53 tests + CI |
+| **Brief technical explanation** | [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md) |
+| Demo video / pitch deck | [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4) · [`docs/PixelProof_Pitch.pptx`](docs/PixelProof_Pitch.pptx) / [`.pdf`](docs/PixelProof_Pitch.pdf) |
+
+Judging criteria → evidence: **Working implementation** (demo, playground, Docker, real-model runs) · **Accuracy & validation** (pixel verifiers, mutation test, naive-generator study) · **Meaningful variation** (7 families × 9 skills × 3 difficulties, audit: 0 duplicates, entropy 0.97) · **Originality & engineering** (self-verifying generation, counterfactual probes, error taxonomy, plugin registry, cached evaluator) · **Practical impact & clarity** (invoice audit finding, training-data export, report, docs).
+
+---
+
 ## Quick start (about 30 seconds, no API key needed)
 
 ```bash
