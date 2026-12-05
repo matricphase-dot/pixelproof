@@ -148,7 +148,7 @@ class RandomModel(Model):
         r = random.Random(stable_seed("random", q["qid"]))
         at = q["answer_type"]
         if at in ("choice", "yesno"):
-            return str(r.choice(q["choices"]))
+            return str(r.choice(q.get("choices") or ["yes", "no"]))
         if at == "time":
             return f"{r.randint(1, 12)}:{r.randint(0, 59):02d}"
         if q["skill"] == "counting" or at == "int":

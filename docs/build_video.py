@@ -96,7 +96,7 @@ def play_playground(pg, dur):
         pass
     pg.click("#askbtn"); _wait(pg, dur * 0.08)
     pg.click("text=🎲 Random"); _wait(pg, dur * 0.1)
-    pg.select_option("#family", "table"); pg.click("text=Generate"); _wait(pg, dur * 0.1)
+    pg.select_option("#family", "receipt"); pg.select_option("#difficulty", "3"); pg.fill("#seed", "5"); pg.click("text=Generate"); _wait(pg, dur * 0.14)
     pg.select_option("#family", "shapes"); pg.select_option("#difficulty", "3"); pg.click("text=Generate"); _wait(pg, max(1.5, dur * 0.1))
 
 

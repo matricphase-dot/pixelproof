@@ -51,6 +51,7 @@ def run_naive_study(out_dir: str, per_cell: int = 30, families=None, difficultie
     res = {"per_cell": per_cell, "pipelines": {}}
     ex_saved = 0
     ex_meta = []
+    saved = set()
     for mode in ("naive", "guarded"):
         fam_stats = defaultdict(Counter)
         reasons = Counter()
@@ -63,7 +64,8 @@ def run_naive_study(out_dir: str, per_cell: int = 30, families=None, difficultie
                     if r["status"] == "label_error":
                         for f in r["failed"]:
                             reasons[f"{fam}: {f.split(':')[0]}"] += 1
-                        if mode == "naive" and ex_saved < examples and fam_stats[fam]["label_error"] <= 2 and fam != "table":
+                        if mode == "naive" and fam not in saved and (d == difficulties[-1] or fam in ("bars", "table")):
+                            saved.add(fam)
                             name = f"naive_{fam}_d{d}_{i}.png"
                             r["img"].save(os.path.join(out_dir, "examples", name))
                             ex_meta.append({"file": f"examples/{name}", "family": fam, "difficulty": d, "failed": r["failed"]})

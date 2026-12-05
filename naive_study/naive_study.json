@@ -242,44 +242,46 @@
       ]
     },
     {
-      "file": "examples/naive_bars_d1_5.png",
-      "family": "bars",
-      "difficulty": 1,
-      "failed": [
-        "answers_rederived_from_pixels: min_category: ambiguous, pixel evidence separates options by < 0.4"
-      ]
-    },
-    {
-      "file": "examples/naive_clock_d1_7.png",
+      "file": "examples/naive_clock_d3_7.png",
       "family": "clock",
-      "difficulty": 1,
+      "difficulty": 3,
       "failed": [
-        "pixel_hour_hand_angle: hour hand at 360.0\u00b0 -> hour 11 (truth 10)",
-        "answers_rederived_from_pixels: hour_hand: pixels say 11"
+        "pixel_hands_separable: measured hands 9.2\u00b0 apart (need >= 12\u00b0 to be unambiguous)"
       ]
     },
     {
-      "file": "examples/naive_clock_d1_13.png",
-      "family": "clock",
-      "difficulty": 1,
-      "failed": [
-        "pixel_hands_separable: measured hands 11.0\u00b0 apart (need >= 12\u00b0 to be unambiguous)"
-      ]
-    },
-    {
-      "file": "examples/naive_lines_d1_9.png",
+      "file": "examples/naive_lines_d3_0.png",
       "family": "lines",
-      "difficulty": 1,
+      "difficulty": 3,
       "failed": [
-        "answers_rederived_from_pixels: peak_year: pixels say 2009, truth 2011"
+        "pixel_points_readable: 1 data points not visible"
       ]
     },
     {
-      "file": "examples/naive_lines_d1_11.png",
-      "family": "lines",
-      "difficulty": 1,
+      "file": "examples/naive_pie_d3_0.png",
+      "family": "pie",
+      "difficulty": 3,
       "failed": [
-        "answers_rederived_from_pixels: peak_year: pixels say 2016, truth 2018"
+        "answers_rederived_from_pixels: largest_slice: ambiguous, slices separated by < 2.4 pp (2x measurement tolerance) or a slice is too thin to see; smallest_slice: ambiguous, slices separated by < 2.4 pp (2x measurement tole"
+      ]
+    },
+    {
+      "file": "examples/naive_shapes_d3_1.png",
+      "family": "shapes",
+      "difficulty": 3,
+      "failed": [
+        "pixel_count_by_colour: pixels={'teal': 4, 'purple': 3, 'red': 3, 'blue': 1} truth={'purple': 3, 'teal': 5, 'red': 4, 'blue': 1}",
+        "pixel_shape_classification: pixels={'hexagon': 4, 'unknown': 2, 'circle': 2, 'star': 3} truth={'hexagon': 6, 'square': 1, 'circle': 3, 'star': 3}",
+        "pixel_localisation: 3 objects not found at claimed position",
+        "answers_rederived_from_pixels: count_color: pixels say 4, truth 5; count_type: pixels say 4, truth 6; count_total: pixels say 11, truth 13; relative_ab: pixels say None, truth below"
+      ]
+    },
+    {
+      "file": "examples/naive_table_d2_1.png",
+      "family": "table",
+      "difficulty": 2,
+      "failed": [
+        "answers_rederived_from_pixels: argmin: ambiguous, tie in Rating"
       ]
     }
   ]

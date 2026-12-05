@@ -1,12 +1,75 @@
 [
- {"id": "01", "type": "slide", "image": "slide_01.png", "audio": "s01.mp3"},
- {"id": "02", "type": "slide", "image": "slide_02.png", "audio": "s02.mp3"},
- {"id": "03", "type": "slide", "image": "slide_03.png", "audio": "s03.mp3"},
- {"id": "04", "type": "web", "script": "playground", "audio": "s04.mp3"},
- {"id": "05", "type": "slide", "image": "slide_05.png", "audio": "s05.mp3"},
- {"id": "06", "type": "slide", "image": "slide_06.png", "audio": "s06.mp3"},
- {"id": "07", "type": "slide", "image": "slide_07.png", "audio": "s07.mp3"},
- {"id": "08", "type": "slide", "image": "slide_08.png", "audio": "s08.mp3"},
- {"id": "09", "type": "slide", "image": "slide_09.png", "audio": "s09.mp3"},
- {"id": "10", "type": "slides", "images": ["slide_11.png", "slide_12.png", "slide_13.png"], "audio": "s10.mp3"}
+ {
+  "id": "01",
+  "type": "slide",
+  "image": "slide_01.png",
+  "audio": "s01.mp3"
+ },
+ {
+  "id": "02",
+  "type": "slide",
+  "image": "slide_02.png",
+  "audio": "s02.mp3"
+ },
+ {
+  "id": "03",
+  "type": "slide",
+  "image": "slide_03.png",
+  "audio": "s03.mp3"
+ },
+ {
+  "id": "04",
+  "type": "web",
+  "script": "playground",
+  "audio": "s04.mp3"
+ },
+ {
+  "id": "05",
+  "type": "slide",
+  "image": "slide_05.png",
+  "audio": "s05.mp3"
+ },
+ {
+  "id": "06",
+  "type": "slide",
+  "image": "slide_06.png",
+  "audio": "s06.mp3"
+ },
+ {
+  "id": "07",
+  "type": "slide",
+  "image": "slide_07.png",
+  "audio": "s07.mp3"
+ },
+ {
+  "id": "08",
+  "type": "slide",
+  "image": "slide_08.png",
+  "audio": "s08.mp3"
+ },
+ {
+  "id": "09",
+  "type": "slide",
+  "image": "slide_09.png",
+  "audio": "s09.mp3"
+ },
+ {
+  "id": "10",
+  "type": "slides",
+  "images": [
+   "slide_10.png",
+   "slide_11.png"
+  ],
+  "audio": "s10.mp3"
+ },
+ {
+  "id": "12",
+  "type": "slides",
+  "images": [
+   "slide_13.png",
+   "slide_14.png",
+   "slide_15.png"
+  ],
+  "audio": "s12.mp3"
+ }
 ]

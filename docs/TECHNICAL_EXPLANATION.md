@@ -9,7 +9,7 @@ Static benchmarks leak into training data and go stale. Naive synthetic generato
 ## 2. Approach: every task is a claim that must be proven from pixels
 ```
 seed → sample scene spec → guard (reject ties / near-equal values / overlaps) → render (theme, layout, noise, blur, JPEG)
-     → ask (32 templates; answer computed from the spec)
+     → ask (38 templates; answer computed from the spec)
      → VERIFY: an independent computer-vision code path reads the rendered PNG and re-derives every answer
      → accept only if both paths agree (else resample, logging the reason) → evaluate any VLM → taxonomy, probes, report
 ```
@@ -21,43 +21,48 @@ seed → sample scene spec → guard (reject ties / near-equal values / overlaps
 | Line charts | nearest-palette pixel classification per tick, de-occlusion → series values |
 | Pie charts | slice pixel areas → percentages (±1.2 pp) |
 | Tables | built-in glyph-template OCR (normalised cross-correlation) reads every numeric cell back |
-| Clocks | radial darkness profiles → minute and hour hand angles → time |
+| Clocks | radial darkness profiles → minute and hour hand angles → time (hands < 12° apart rejected as ambiguous) |
+| GST invoices | glyph OCR of every printed quantity, rate, amount and total + row count from the ink profile → arithmetic and planted errors re-derived |
 
 ## 3. Validation evidence (`bench/audit.json`, `bench/report.html`)
-* **Acceptance:** 219 generation attempts → 216 accepted (98.6%). Each rejection is logged with its reason.
-* **Mutation testing of the verifiers:** 90 label bugs were injected (bar shifted by 10%, shape recoloured or deleted, 5 pp moved between pie slices, table cell +1, clock 7 min off). **90/90 were caught.**
-* **Reproducibility:** 36/36 tasks regenerate **byte-identically** from their seed. The dataset SHA-256 is recorded in `manifest.json`.
-* **Grader sanity:** the oracle model scores 100% and random scores 17.2%. Accuracy is reported with Wilson 95% CIs. Unparseable replies are counted separately from wrong ones.
-* **Tests:** 43 pytest tests run in GitHub Actions CI.
+* **Acceptance:** 256 generation attempts → 252 accepted (98.4%; 3 ambiguity-guard rejections, 1 verification failure). Each rejection is logged with its reason.
+* **Does verification matter? Naive-generator study** (`naive_study/naive_study.json`): same sampler and renderer, 90 seeds per family, one attempt each. A naive generator that trusts its renderer ships **28.7%** wrong or unprovable labels (181/630; pie 56%, shapes 54%, bars 37%, lines 34%, tables 12%, clocks 8%). Guard rules alone still leave **1.5%** (9/614, hidden line points). PixelProof ships **0%**.
+* **Mutation testing of the verifiers:** 105 label bugs were injected, 15 per family (bar shifted by 10%, shape recoloured or deleted, 5 pp moved between pie slices, table cell +1, clock 7 min off, invoice quantity +1 / total altered). **105/105 were caught.**
+* **Reproducibility:** 42/42 tasks regenerate **byte-identically** from their seed. The dataset SHA-256 is recorded in `manifest.json`.
+* **Grader sanity:** the oracle model scores 100% and random scores 16.7%. Accuracy is reported with Wilson 95% CIs. Unparseable replies are counted separately from wrong ones.
+* **Tests:** 53 pytest tests run in GitHub Actions CI.
 
 ## 4. Meaningful variation
-216 unique scene specs, 0 exact duplicate images, and 10 near-duplicate pairs out of 23,220 (perceptual hash). Answer-position entropy is 0.97, and yes/no and left/right answers are balanced.
-6 families × 9 skills × 3 difficulty levels, 32 templates, 6 vocabularies, scales from 10 to 5,000, 3 themes, orientations, numeral styles and capture artefacts.
+252 unique scene specs, 0 exact duplicate images, and 10 near-duplicate pairs out of 31,626 (perceptual hash). Answer-position entropy is 0.97, and yes/no and left/right answers are balanced.
+7 families × 9 skills × 3 difficulty levels, 38 templates, multiple vocabularies and 7 invoice vendors, scales from 10 to over 50,000, 3 themes, orientations, numeral styles and capture artefacts.
 
 ## 5. Results on real models (offline, CPU, no API key)
 | Model | Accuracy (95% CI) | n |
 |---|---|---|
 | SmolVLM-500M | 38.3% (33.0–43.9) | 300 (stratified) |
-| SmolVLM-256M | 27.8% (25.0–30.8) | 906 |
-| Random chance | 17.2% (15–20) | 906 |
+| SmolVLM-256M | 30.4% (27.8–33.2) | 1098 |
+| Random chance | 16.7% (14.6–19.0) | 1098 |
 
 On the identical 300 questions, 256M scores 26.7% and 500M scores 38.3%. Bar charts improve from 38% to 65%; clocks stay at 8–10% for both models.
 
-**Counterfactual probes** (`probes/`, 188 tasks, 691 questions): the same verified scene is re-rendered with one factor changed.
-SmolVLM-256M keeps its answer in only **48.2%** of invariance pairs. A colour-theme swap flips 23% of answers, noise flips 19% and a layout change flips 18%. Adding value labels raises accuracy from 29% to 47%.
+**Invoices: read ≠ check.** SmolVLM-256M reads the printed total correctly 94% of the time and looks up quantities at 83%, but answers *"does this bill add up?"* correctly only 33% of the time (below a coin flip): it flags 12/14 correct bills as wrong while approving 4/10 bills with a planted error. It counts line items at 6% and sums quantities at 0%.
+
+**Counterfactual probes** (`probes/`, 290 images, 1,054 questions): the same verified scene is re-rendered with one factor changed, or the question is re-worded / its options reversed.
+SmolVLM-256M keeps its answer in only **49.1%** of invariance pairs. Reversing the answer options flips 28% of answers, a colour-theme swap 22%, re-wording 21%, noise 20% and a layout change 20%. Prompt-only consistency is 48%. Adding value labels raises accuracy from 29% to 47%.
 In the counting sweep (1–16 objects, everything else fixed), at 16 objects the model's mean answer is 10.
 
-**Error taxonomy** (`bench/diagnosis.json`): 1/36 clocks read correctly. 69 under-counts vs 108 over-counts. Existence questions: "no" to present objects 81% of the time, but only 13% false "yes". 39% of wrong multiple-choice answers are the first listed option. Median relative error on value reading is 33%.
+**Error taxonomy** (`bench/diagnosis.json`): 1/36 clocks read correctly. 103 under-counts vs 108 over-counts. Existence questions: "no" to present objects 81% of the time, but only 13% false "yes". 40% of wrong multiple-choice answers are the first listed option. Invoice audit: 40% of wrong bills approved, 86% false-alarm rate on correct ones. Median relative error on value reading is 33%.
 
 ## 6. Engineering
 Plugin generator registry (a new family is about 150 lines). The evaluator is cached, resumable and concurrent, with rate limiting and retry. Robust answer parsing handles number words, "quarter past three" and `<think>` traces.
-Model adapters: Gemini, OpenAI, Anthropic, OpenRouter, Groq, Together, Ollama, any OpenAI-compatible server, and local ONNX SmolVLM.
+Model adapters: Gemini, OpenAI, Anthropic, xAI Grok, OpenRouter, Groq, Together, Ollama, any OpenAI-compatible server, and local ONNX SmolVLM.
+Training-data export to LLaVA, Hugging Face and OpenAI fine-tuning formats with verification provenance and a seed-based split.
 Also included: a Flask playground, a self-contained HTML report, a Dockerfile and Hugging Face Space instructions.
 
 ## 7. Limitations and next steps
 * Real-model numbers come from small open models; frontier APIs plug in with one flag (`--model gemini:gemini-2.5-flash`) but were not run here, because no API keys were used.
 * SmolVLM-500M was evaluated on a stratified 300-question subset because of CPU time.
-* Roadmap: documents and forms in Indic scripts verified with the same OCR approach, adaptive difficulty search, and maps, gauges, flowcharts and multi-panel dashboards.
+* Roadmap: invoices, forms and IDs in Indic scripts verified with the same OCR approach, adaptive difficulty search, and maps, gauges, flowcharts and multi-panel dashboards.
 
 ## 8. Reproduce
 ```bash
@@ -66,5 +71,7 @@ python -m pixelproof demo                 # generate → evaluate → audit → 
 python -m pixelproof serve                # playground at http://localhost:8000
 pip install -r requirements-local.txt && python -m pixelproof eval --model local:smolvlm-256m --workers 1
 python -m pixelproof probes && python -m pixelproof eval --bench probes --model local:smolvlm-256m --workers 1 && python -m pixelproof probes --analyze
+python -m pixelproof naive-study --out naive_study --per-cell 30
+python -m pixelproof export --bench bench --format llava --out export
 python -m pixelproof diagnose && python -m pixelproof report
 ```
