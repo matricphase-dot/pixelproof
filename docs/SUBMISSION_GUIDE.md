@@ -40,6 +40,7 @@ Dashboard → https://hack2skill.com/event/innodata/dashboard/roadmap
 - Challenge: **Challenge 02 · Visual Task Factory**
 - GitHub repo link
 - Demo video link
+- Technical explanation: link to `docs/TECHNICAL_EXPLANATION.md` in the repo (they ask for "a brief technical explanation")
 - Deck: `docs/PixelProof_Pitch.pptx` (or `docs/PixelProof_Pitch.pdf` if they ask for PDF)
 - Short description (copy-paste):
 
