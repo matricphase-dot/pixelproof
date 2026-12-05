@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import (COLORS, THEMES, color_mask, degrade, finish, fmt_num, font, nice_axis,
                       pick_colors, supersample, text_size)
@@ -65,7 +66,7 @@ class BarChartGenerator(Generator):
                 top = y1 - v / axis_max * (y1 - y0)
                 d.rectangle([(mid - bw / 2) * s, top * s, (mid + bw / 2) * s, y1 * s - 1], fill=col)
                 tw, tht = text_size(d, c, f)
-                if tw / s > slot - 3:
+                if tw / s > slot - 3 and not core.NAIVE:
                     raise Reject("category labels would overlap")
                 d.text((mid * s - tw / 2, (y1 + 8) * s), c, fill=th["fg"], font=f)
                 if scene["labels"]:
@@ -76,7 +77,7 @@ class BarChartGenerator(Generator):
                 right = x0 + v / axis_max * (x1 - x0)
                 d.rectangle([x0 * s + 1, (mid - bw / 2) * s, right * s, (mid + bw / 2) * s], fill=col)
                 tw, tht = text_size(d, c, f)
-                if tht / s > slot - 2:
+                if tht / s > slot - 2 and not core.NAIVE:
                     raise Reject("category labels would overlap")
                 d.text(((x0 - 8) * s - tw, mid * s - tht / 2 - 2 * s), c, fill=th["fg"], font=f)
         img = finish(img, W, H)
@@ -87,7 +88,7 @@ class BarChartGenerator(Generator):
     def questions(self, scene, rng, difficulty):
         cats, vals = scene["categories"], scene["values"]
         axis_max, _ = nice_axis(max(vals))
-        margin = 0.05 * axis_max
+        margin = 0.0 if core.NAIVE else 0.05 * axis_max
         labeled = scene["labels"]
         tol = 0.5 if labeled else round(0.04 * axis_max, 3)
         order = np.argsort(vals)
@@ -175,5 +176,13 @@ class BarChartGenerator(Generator):
                 got = q.answer
             if got != q.answer:
                 bad.append(f"{q.template}: pixels say {got}, truth {q.answer}")
+            # provable = pixel evidence separates the answer by more than 2x the measurement tolerance
+            sep, srt = 0.03 * axis_max, sorted(read)
+            amb = ((q.template == "max_category" and srt[-1] - srt[-2] < sep) or
+                   (q.template == "min_category" and srt[1] - srt[0] < sep) or
+                   (q.template == "compare_pair" and abs(pv[q.params["a"]] - pv[q.params["b"]]) < sep) or
+                   (q.template == "count_above" and any(abs(v - q.params["threshold"]) < 0.015 * axis_max for v in read)))
+            if amb:
+                bad.append(f"{q.template}: ambiguous, pixel evidence separates options by < {sep:.1f}")
         checks.append(Check("answers_rederived_from_pixels", not bad, "; ".join(bad) or "all answers match"))
         return checks

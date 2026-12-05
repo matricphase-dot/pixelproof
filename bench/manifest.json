@@ -8,6 +8,7 @@
     "clock",
     "lines",
     "pie",
+    "receipt",
     "shapes",
     "table"
   ],
@@ -16,10 +17,10 @@
     2,
     3
   ],
-  "n_tasks": 216,
-  "n_questions": 906,
-  "dataset_sha256": "f26081d8b204009e2a578e20193ed243e1b2f5061bc8fd8dfd55f9928599ab9b",
-  "build_seconds": 20.5,
+  "n_tasks": 252,
+  "n_questions": 1098,
+  "dataset_sha256": "c1e57e522215a01e3b557f13eff02d95cca5834d925e0e0ee0459aae3114bada",
+  "build_seconds": 24.1,
   "cells": {
     "bars/d1": {
       "tasks": 12,
@@ -106,6 +107,29 @@
       "attempts": 12,
       "rejections": {},
       "acceptance_rate": 1.0
+    },
+    "receipt/d1": {
+      "tasks": 12,
+      "questions": 48,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "receipt/d2": {
+      "tasks": 12,
+      "questions": 72,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "receipt/d3": {
+      "tasks": 12,
+      "questions": 72,
+      "attempts": 13,
+      "rejections": {
+        "verification_failed": 1
+      },
+      "acceptance_rate": 0.923
     },
     "shapes/d1": {
       "tasks": 12,

@@ -1,1 +1,1 @@
-from . import bars, clock, lines, pie, shapes, table  # noqa: F401
+from . import bars, clock, lines, pie, receipt, shapes, table  # noqa: F401

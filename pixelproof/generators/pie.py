@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import COLORS, THEMES, color_mask, degrade, finish, font, pick_colors, supersample, text_size
 from .charts_common import draw_title
@@ -30,9 +31,9 @@ class PieChartGenerator(Generator):
         pool = str(rng.choice([p for p in CATEGORY_POOLS if p != "months"]))
         names = [str(x) for x in rng.choice(CATEGORY_POOLS[pool], size=n, replace=False)]
         raw = rng.dirichlet(np.ones(n) * 1.6)
-        pct = np.maximum(np.round(raw * 100).astype(int), 5)
+        pct = np.maximum(np.round(raw * 100).astype(int), 1 if core.NAIVE else 5)
         pct[int(np.argmax(pct))] += 100 - int(pct.sum())
-        if pct.min() < 5:
+        if pct.min() < 5 and not core.NAIVE:
             raise Reject("slice too small to see")
         colors = pick_colors(rng, n, theme)
         start = float(rng.uniform(0, 360)) if difficulty == 3 else -90.0
@@ -64,22 +65,22 @@ class PieChartGenerator(Generator):
         tol = 0.5 if scene["show_pct"] else 4.0
         o = np.argsort(pct)
         qs = []
-        if pct[o[-1]] - pct[o[-2]] >= 4:
+        if pct[o[-1]] - pct[o[-2]] >= core.g(4):
             qs.append(Question("largest_slice", "comparison", "Which category has the largest share of the pie?",
                                names[o[-1]], "choice", choices=list(names)))
-        if pct[o[1]] - pct[o[0]] >= 3:
+        if pct[o[1]] - pct[o[0]] >= core.g(3):
             qs.append(Question("smallest_slice", "comparison", "Which category has the smallest share of the pie?",
                                names[o[0]], "choice", choices=list(names)))
         i = int(rng.integers(0, len(names)))
         qs.append(Question("percent_of", "value_reading", f"Approximately what percentage of the pie is {names[i]}?",
                            pct[i], "float", tolerance=tol, params={"name": names[i]}))
-        pairs = [(a, b) for a in range(len(names)) for b in range(len(names)) if a != b and abs(50 - pct[a] - pct[b]) >= 6]
+        pairs = [(a, b) for a in range(len(names)) for b in range(len(names)) if a != b and abs(50 - pct[a] - pct[b]) >= core.g(6)]
         if pairs and difficulty >= 2:
             a, b = pairs[int(rng.integers(0, len(pairs)))]
             qs.append(Question("pair_over_half", "reasoning", f"Do {names[a]} and {names[b]} together make up more than half of the pie?",
                                "yes" if pct[a] + pct[b] > 50 else "no", "yesno", choices=["yes", "no"],
                                params={"a": names[a], "b": names[b]}))
-        pairs = [(a, b) for a in range(len(names)) for b in range(len(names)) if a < b and abs(pct[a] - pct[b]) >= 4]
+        pairs = [(a, b) for a in range(len(names)) for b in range(len(names)) if a < b and abs(pct[a] - pct[b]) >= core.g(4)]
         if pairs:
             a, b = pairs[int(rng.integers(0, len(pairs)))]
             qs.append(Question("compare_slices", "comparison", f"Which is larger: {names[a]} or {names[b]}?",
@@ -117,5 +118,13 @@ class PieChartGenerator(Generator):
                 got = q.answer
             if got != q.answer:
                 bad.append(f"{q.template}: pixels say {got}, truth {q.answer}")
+            srt = sorted(read)
+            amb = ((q.template == "largest_slice" and srt[-1] - srt[-2] < 2.4) or
+                   (q.template == "smallest_slice" and srt[1] - srt[0] < 2.4) or
+                   (q.template == "compare_slices" and abs(pv[p["a"]] - pv[p["b"]]) < 2.4) or
+                   (q.template == "pair_over_half" and abs(pv[p["a"]] + pv[p["b"]] - 50) < 2.4) or
+                   (q.template == "percent_of" and min(read) < 2.5))
+            if amb:
+                bad.append(f"{q.template}: ambiguous, slices separated by < 2.4 pp (2x measurement tolerance) or a slice is too thin to see")
         checks.append(Check("answers_rederived_from_pixels", not bad, "; ".join(bad) or "all answers match"))
         return checks

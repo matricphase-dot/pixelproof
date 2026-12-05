@@ -1,0 +1,286 @@
+{
+  "per_cell": 30,
+  "pipelines": {
+    "naive": {
+      "families": {
+        "bars": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 33,
+          "label_error_rate": 0.3667,
+          "ci": [
+            0.2745,
+            0.4698
+          ]
+        },
+        "clock": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 7,
+          "label_error_rate": 0.0778,
+          "ci": [
+            0.0382,
+            0.1519
+          ]
+        },
+        "lines": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 31,
+          "label_error_rate": 0.3444,
+          "ci": [
+            0.2545,
+            0.4472
+          ]
+        },
+        "pie": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 50,
+          "label_error_rate": 0.5556,
+          "ci": [
+            0.4527,
+            0.6538
+          ]
+        },
+        "receipt": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        },
+        "shapes": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 49,
+          "label_error_rate": 0.5444,
+          "ci": [
+            0.4418,
+            0.6434
+          ]
+        },
+        "table": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 11,
+          "label_error_rate": 0.1222,
+          "ci": [
+            0.0696,
+            0.2057
+          ]
+        }
+      },
+      "produced": 630,
+      "label_errors": 181,
+      "label_error_rate": 0.2873,
+      "ci": [
+        0.2533,
+        0.3238
+      ],
+      "top_reasons": [
+        [
+          "pie: answers_rederived_from_pixels",
+          50
+        ],
+        [
+          "shapes: pixel_shape_classification",
+          48
+        ],
+        [
+          "shapes: answers_rederived_from_pixels",
+          43
+        ],
+        [
+          "shapes: pixel_count_by_colour",
+          34
+        ],
+        [
+          "bars: answers_rederived_from_pixels",
+          33
+        ],
+        [
+          "shapes: pixel_localisation",
+          27
+        ],
+        [
+          "lines: pixel_points_readable",
+          22
+        ],
+        [
+          "lines: answers_rederived_from_pixels",
+          20
+        ],
+        [
+          "table: answers_rederived_from_pixels",
+          11
+        ],
+        [
+          "lines: pixel_value_readback",
+          7
+        ],
+        [
+          "clock: pixel_hands_separable",
+          5
+        ],
+        [
+          "clock: pixel_hour_hand_angle",
+          2
+        ]
+      ]
+    },
+    "guarded": {
+      "families": {
+        "bars": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        },
+        "clock": {
+          "attempts": 90,
+          "produced": 77,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0475
+          ]
+        },
+        "lines": {
+          "attempts": 90,
+          "produced": 87,
+          "label_errors": 9,
+          "label_error_rate": 0.1034,
+          "ci": [
+            0.0554,
+            0.1851
+          ]
+        },
+        "pie": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        },
+        "receipt": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        },
+        "shapes": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        },
+        "table": {
+          "attempts": 90,
+          "produced": 90,
+          "label_errors": 0,
+          "label_error_rate": 0.0,
+          "ci": [
+            0.0,
+            0.0409
+          ]
+        }
+      },
+      "produced": 614,
+      "label_errors": 9,
+      "label_error_rate": 0.0147,
+      "ci": [
+        0.0077,
+        0.0276
+      ],
+      "top_reasons": [
+        [
+          "lines: pixel_value_readback",
+          9
+        ],
+        [
+          "lines: answers_rederived_from_pixels",
+          3
+        ],
+        [
+          "lines: pixel_points_readable",
+          2
+        ]
+      ]
+    },
+    "pixelproof": {
+      "label_error_rate": 0.0,
+      "note": "every shipped task passed all pixel checks; verifier sensitivity is validated separately by mutation testing"
+    }
+  },
+  "examples": [
+    {
+      "file": "examples/naive_bars_d1_4.png",
+      "family": "bars",
+      "difficulty": 1,
+      "failed": [
+        "answers_rederived_from_pixels: max_category: ambiguous, pixel evidence separates options by < 24.0; compare_pair: ambiguous, pixel evidence separates options by < 24.0"
+      ]
+    },
+    {
+      "file": "examples/naive_bars_d1_5.png",
+      "family": "bars",
+      "difficulty": 1,
+      "failed": [
+        "answers_rederived_from_pixels: min_category: ambiguous, pixel evidence separates options by < 0.4"
+      ]
+    },
+    {
+      "file": "examples/naive_clock_d1_7.png",
+      "family": "clock",
+      "difficulty": 1,
+      "failed": [
+        "pixel_hour_hand_angle: hour hand at 360.0\u00b0 -> hour 11 (truth 10)",
+        "answers_rederived_from_pixels: hour_hand: pixels say 11"
+      ]
+    },
+    {
+      "file": "examples/naive_clock_d1_13.png",
+      "family": "clock",
+      "difficulty": 1,
+      "failed": [
+        "pixel_hands_separable: measured hands 11.0\u00b0 apart (need >= 12\u00b0 to be unambiguous)"
+      ]
+    },
+    {
+      "file": "examples/naive_lines_d1_9.png",
+      "family": "lines",
+      "difficulty": 1,
+      "failed": [
+        "answers_rederived_from_pixels: peak_year: pixels say 2009, truth 2011"
+      ]
+    },
+    {
+      "file": "examples/naive_lines_d1_11.png",
+      "family": "lines",
+      "difficulty": 1,
+      "failed": [
+        "answers_rederived_from_pixels: peak_year: pixels say 2016, truth 2018"
+      ]
+    }
+  ]
+}

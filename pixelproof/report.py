@@ -16,7 +16,8 @@ from .factory import load_tasks
 
 KIND_BADGE = {"api": ("REAL MODEL", "#16a34a"), "baseline": ("BASELINE", "#64748b"), "simulated": ("SIMULATED", "#d97706")}
 FAMILY_TITLES = {"bars": "Bar charts", "lines": "Line charts", "pie": "Pie charts", "shapes": "Shape scenes",
-                 "table": "Tables (OCR)", "clock": "Analog clocks"}
+                 "table": "Tables (OCR)", "clock": "Analog clocks",
+                 "receipt": "GST invoices"}
 
 
 def esc(x) -> str:
@@ -227,6 +228,10 @@ def build_report(bench_dir: str, out: str | None = None, probe_dir: str | None =
         h.append(f"<tr><td>Themes covered</td><td>{', '.join(f'{k} {c}' for k, c in audit['coverage']['themes'].items())}</td></tr>")
         h.append("</table></div></section>")
 
+    ns_path = os.path.join(os.path.dirname(os.path.abspath(bench_dir)), "naive_study", "naive_study.json")
+    if os.path.exists(ns_path):
+        with open(ns_path) as fh:
+            h.append(naive_section(json.load(fh), os.path.dirname(ns_path)))
     if probes:
         h.append(probes_section(probes, probe_dir))
     h.append(taxonomy_section(diag, order, runs))
@@ -365,7 +370,8 @@ def probes_section(probes: dict, probe_dir: str) -> str:
     h.append("<tr><th></th><th></th>" + "".join("<th>acc before → after</th><th>flip rate</th><th>pairs</th>" for _ in models) + "</tr>")
     names = sorted({v for m in models for v in probes[m]["variants"]}, key=lambda v: (probes[models[0]]["variants"].get(v, {}).get("kind", "z"), v))
     desc = {"theme": "colour theme swapped", "noise": "sensor noise + blur + JPEG", "layout": "layout changed (orientation / rotation / row order / numerals)",
-            "labels_on": "value labels added", "labels_off": "value labels removed", "numerals_off": "clock numerals removed", "numerals_on": "clock numerals added"}
+            "labels_on": "value labels added", "labels_off": "value labels removed", "numerals_off": "clock numerals removed", "numerals_on": "clock numerals added",
+            "framing": "same image; question prefixed with a neutral description", "options_reversed": "same image; answer options listed in reverse order"}
     for v in names:
         row = f"<tr><td><b>{esc(v)}</b><br><span style='color:#64748b;font-size:12px'>{esc(desc.get(v, ''))}</span></td>"
         kind = next((probes[m]["variants"][v]["kind"] for m in models if v in probes[m]["variants"]), "")
@@ -380,7 +386,11 @@ def probes_section(probes: dict, probe_dir: str) -> str:
                     f"<td style='{heat(1 - x['flip_rate'])}'>{pct(x['flip_rate'])}</td><td>{x['pairs']}</td>")
         h.append(row + "</tr>")
     h.append("<tr><td colspan='2'><b>Invariance consistency</b> (same answer despite irrelevant change)</td>"
-             + "".join(f"<td colspan='3' style='{heat(probes[m]['invariance_consistency'])}'><b>{pct(probes[m]['invariance_consistency'])}</b></td>" for m in models) + "</tr></table>")
+             + "".join(f"<td colspan='3' style='{heat(probes[m]['invariance_consistency'])}'><b>{pct(probes[m]['invariance_consistency'])}</b></td>" for m in models) + "</tr>")
+    if any(probes[m].get("prompt_consistency") is not None for m in models):
+        h.append("<tr><td colspan='2'><b>Prompt consistency</b> (same image, reworded question / reordered options)</td>"
+                 + "".join(f"<td colspan='3' style='{heat(probes[m].get('prompt_consistency') or 0)}'><b>{pct(probes[m].get('prompt_consistency'))}</b></td>" for m in models) + "</tr>")
+    h.append("</table>")
     curves = {m: probes[m]["counting_curve"] for m in models if probes[m]["counting_curve"]}
     if curves:
         h.append("<div class='two'><div><h3 style='margin:22px 0 4px'>Counting capability curve</h3><p class='sub'>Exact-count accuracy on "
@@ -405,6 +415,8 @@ def taxonomy_section(diag: dict, order, runs) -> str:
         ("Existence: missed a present object", lambda d: d["existence"].get("missed", 0), lambda d: d["existence"].get("present_total", 0)),
         ("Choice: wrong answer = first listed option", lambda d: d["choice"].get("picked_first_option", 0), lambda d: d["choice"].get("wrong", 0)),
         ("Choice: answered outside the options", lambda d: d["choice"].get("outside_options", 0), lambda d: d["choice"].get("wrong", 0)),
+        ("Invoice audit: approved a WRONG bill", lambda d: d.get("audit", {}).get("bad_approved", 0), lambda d: d.get("audit", {}).get("bad_total", 0)),
+        ("Invoice audit: flagged a correct bill", lambda d: d.get("audit", {}).get("good_flagged", 0), lambda d: d.get("audit", {}).get("good_total", 0)),
         ("Values: near miss (≤ 2× tolerance)", lambda d: d["values"].get("near_miss", 0), lambda d: d["values"].get("total", 0)),
         ("Values: gross error (> 2× tolerance)", lambda d: d["values"].get("gross_error", 0), lambda d: d["values"].get("total", 0)),
     ]
@@ -450,3 +462,35 @@ def pred_svg(curves: dict) -> str:
         o.append(f'<rect x="{pad + 20}" y="{14 + 16 * i}" width="12" height="4" fill="{col}"/><text x="{pad + 38}" y="{19 + 16 * i}" font-size="11" fill="#334155">{esc(name)} (mean answer)</text>')
     o.append("</svg>")
     return "".join(o)
+
+
+def naive_section(ns: dict, base_dir: str) -> str:
+    P = ns["pipelines"]
+    fams = sorted(P["naive"]["families"])
+    h = ["<section style='border:2px solid #dc2626'><h2>Why verification matters · naive-generator study</h2><p class='sub'>Same scene sampler and "
+         "renderer, three pipelines. We render one attempt per seed and run the independent pixel verifier on it. A failed check means "
+         "at least one label that the pixels contradict or cannot support (overlapping shapes, hidden lines, equal bars, hands on top of each other, "
+         f"1% slices). {ns['per_cell']} seeds per family × difficulty.</p>"]
+    h.append("<div class='cards'>" + "".join(
+        f"<div class='card'><b style='color:{c}'>{pct(x)}</b><span>{l}</span></div>" for x, l, c in [
+            (P["naive"]["label_error_rate"], "naive generator: tasks with a wrong / unprovable label", "#dc2626"),
+            (P["guarded"]["label_error_rate"], "guards only, no pixel verification", "#d97706"),
+            (0.0, "PixelProof: guards + pixel verification + resampling", "#16a34a")]) + "</div>")
+    h.append("<table><tr><th>Family</th><th>Naive</th><th>Guarded only</th><th>PixelProof</th></tr>")
+    for f in fams:
+        a, b = P["naive"]["families"][f], P["guarded"]["families"].get(f, {})
+        h.append(f"<tr><td>{esc(FAMILY_TITLES.get(f, f))}</td><td style='{heat(1 - a['label_error_rate'])}'>{pct(a['label_error_rate'])} "
+                 f"<span style='color:#64748b'>({a['label_errors']}/{a['produced']})</span></td><td style='{heat(1 - b.get('label_error_rate', 0))}'>"
+                 f"{pct(b.get('label_error_rate'))}</td><td style='{heat(1)}'>0%</td></tr>")
+    h.append("</table>")
+    ex = ns.get("examples", [])[:4]
+    if ex:
+        h.append("<div class='grid' style='margin-top:16px'>")
+        for e in ex:
+            h.append(f"<div class='task'><img src='{thumb(os.path.join(base_dir, e['file']), 300)}' alt=''><div class='body'><div class='tag'>"
+                     f"{esc(FAMILY_TITLES.get(e['family'], e['family']))} · naive output, rejected by PixelProof</div>"
+                     f"<div style='font-size:12px;color:#b91c1c'>{esc(e['failed'][0][:160])}</div></div></div>")
+        h.append("</div>")
+    h.append("<p class='sub' style='margin-top:10px'>Receipts have no ambiguity guards to remove, so their naive rate is 0% by construction. Their "
+             "protection comes from OCR read-back, which mutation testing exercises.</p></section>")
+    return "".join(h)

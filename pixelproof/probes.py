@@ -32,6 +32,9 @@ from .factory import generate_task
 from .generators.shapes import TYPES
 from .render import COLORS, pick_colors
 
+FAMILY_NOUN = {"bars": "a bar chart", "lines": "a line chart", "pie": "a pie chart", "shapes": "some coloured shapes",
+               "table": "a data table", "clock": "an analog clock", "receipt": "a shop invoice"}
+
 THEME_SWAP = {"light": "dark", "dark": "light", "paper": "dark"}
 
 
@@ -54,6 +57,13 @@ def _variants(fam: str, scene: dict, rng) -> list[tuple[str, str, dict, int]]:
         s["names"] = [scene["names"][i] for i in perm]
         s["data"] = {c: [scene["data"][c][i] for i in perm] for c in scene["columns"]}
         s["_perm"] = [int(i) for i in perm]
+    elif fam == "receipt":
+        perm = list(rng.permutation(len(scene["items"])))
+        for k in ("items", "qty", "rate", "amount"):
+            s[k] = [scene[k][i] for i in perm]
+        if scene.get("error") and scene["error"].get("row") is not None:
+            s["error"] = dict(scene["error"], row=perm.index(scene["error"]["row"]))
+        s["_perm"] = [int(i) for i in perm]
     elif fam == "lines":
         s["markers"] = not scene["markers"]
     elif fam == "shapes":
@@ -75,7 +85,7 @@ def _variants(fam: str, scene: dict, rng) -> list[tuple[str, str, dict, int]]:
 
 def _remap_questions(fam, questions, vscene):
     qs = copy.deepcopy(questions)
-    if fam == "table" and "_perm" in vscene:
+    if fam in ("table", "receipt") and "_perm" in vscene:
         inv = {old: new for new, old in enumerate(vscene["_perm"])}
         for q in qs:
             if "row" in q.params:
@@ -103,7 +113,7 @@ def build_probes(out_dir: str, per_family: int = 3, difficulties=(1, 2), sweep_m
     qs_f = open(os.path.join(out_dir, "questions.jsonl"), "w")
     stats = defaultdict(int)
 
-    def emit(task_id, fam, diff, seed, scene, img, qs, checks, extra):
+    def emit(task_id, fam, diff, seed, scene, img, qs, checks, extra, idx=None):
         rel = f"images/{task_id}.png"
         png = png_bytes(img)
         with open(os.path.join(out_dir, rel), "wb") as fh:
@@ -112,7 +122,8 @@ def build_probes(out_dir: str, per_family: int = 3, difficulties=(1, 2), sweep_m
                "questions": [asdict(q) for q in qs], "checks": [asdict(c) for c in checks],
                "image_sha256": sha256_bytes(png), **extra}
         tasks_f.write(json.dumps(rec, default=str) + "\n")
-        for i, q in enumerate(qs):
+        for k, q in enumerate(qs):
+            i = idx[k] if idx else k
             qd = asdict(q)
             qd.update({"qid": f"{task_id}-q{i}", "task_id": task_id, "family": fam, "difficulty": diff, "image": rel,
                        "full_prompt": q.full_prompt(), "base_q": f"{extra['group']}-q{i}", **extra})
@@ -144,6 +155,24 @@ def build_probes(out_dir: str, per_family: int = 3, difficulties=(1, 2), sweep_m
                     emit(f"{group}-{name}", fam, d, seed, clean_scene, img, vq, checks,
                          {"group": group, "probe_kind": kind, "variant": name})
                     stats[name] += 1
+                # prompt probes: SAME image, the question wording / option order changes; answer identical
+                fr = [copy.deepcopy(q) for q in base.questions]
+                for q in fr:
+                    q.prompt = f"This image shows {FAMILY_NOUN.get(fam, 'a picture')}. Look at it carefully. {q.prompt}"
+                emit(f"{group}-framing", fam, d, seed, base.scene, base.image, fr, base.checks,
+                     {"group": group, "probe_kind": "prompt", "variant": "framing"})
+                stats["framing"] += 1
+                rev, idx = [], []
+                for k, q in enumerate(base.questions):
+                    if q.answer_type == "choice" and q.choices and len(q.choices) > 1:
+                        q2 = copy.deepcopy(q)
+                        q2.choices = list(reversed(q.choices))
+                        rev.append(q2)
+                        idx.append(k)
+                if rev:
+                    emit(f"{group}-optrev", fam, d, seed, base.scene, base.image, rev, base.checks,
+                         {"group": group, "probe_kind": "prompt", "variant": "options_reversed"}, idx=idx)
+                    stats["options_reversed"] += 1
 
     # counting capability sweep
     gen = REGISTRY["shapes"]
@@ -211,6 +240,8 @@ def analyze_probes(probe_dir: str) -> dict:
             variants[v] = {**p, "base_acc": p["base_correct"] / n, "var_acc": p["var_correct"] / n,
                            "flip_rate": p["flips"] / n, "answer_change_rate": p["answer_changed"] / n}
         inv = [p for p in per.values() if p["kind"] == "invariance"]
+        pr = [p for p in per.values() if p["kind"] == "prompt"]
+        prompt_consistency = (1 - sum(p["answer_changed"] for p in pr) / max(sum(p["pairs"] for p in pr), 1)) if pr else None
         tot = sum(p["pairs"] for p in inv) or 1
         sweep = defaultdict(lambda: [0, 0])
         preds = defaultdict(list)
@@ -221,7 +252,7 @@ def analyze_probes(probe_dir: str) -> dict:
                 sweep[m["sweep_n"]][1] += 1
                 if r.get("parsed") is not None:
                     preds[m["sweep_n"]].append(float(r["parsed"]))
-        out[model] = {"kind": run["meta"].get("kind"), "variants": variants,
+        out[model] = {"kind": run["meta"].get("kind"), "variants": variants, "prompt_consistency": prompt_consistency,
                       "invariance_consistency": 1 - sum(p["answer_changed"] for p in inv) / tot,
                       "invariance_flip_rate": sum(p["flips"] for p in inv) / tot,
                       "counting_curve": {int(k): {"acc": v[0] / v[1], "n": v[1], "ci": wilson(*v),

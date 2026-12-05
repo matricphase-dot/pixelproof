@@ -1,6 +1,6 @@
 {
-  "n_tasks": 216,
-  "n_questions": 906,
+  "n_tasks": 252,
+  "n_questions": 1098,
   "mutation_testing": {
     "per_family": {
       "bars": {
@@ -16,6 +16,10 @@
         "detected": 15
       },
       "pie": {
+        "injected": 15,
+        "detected": 15
+      },
+      "receipt": {
         "injected": 15,
         "detected": 15
       },
@@ -497,7 +501,8 @@
         "mutation": "5pp moved from 'Lions' to 'Falcons'",
         "detected": true,
         "failed_checks": [
-          "pixel_area_readback"
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
         ]
       },
       {
@@ -575,7 +580,8 @@
         "mutation": "5pp moved from 'Plum' to 'Orange'",
         "detected": true,
         "failed_checks": [
-          "pixel_area_readback"
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
         ]
       },
       {
@@ -585,6 +591,141 @@
         "detected": true,
         "failed_checks": [
           "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d1-daafdf06d4",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d2-fae8b938e5",
+        "mutation": "qty of 'Phone Charger' +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d3-ef4979d0a2",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d1-23a8c90a0c",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d2-4964731f07",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d3-759f903726",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d1-fba4c9083",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d2-e82fdad42c",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d3-a84782ebbc",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d1-51a399779a",
+        "mutation": "qty of 'Earphones' +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d2-4ecf73aaf0",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d3-d720f80a1f",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d1-e41a6f157e",
+        "mutation": "total payable +1.00",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d2-166b873534",
+        "mutation": "qty of 'Biscuits Family Pack' +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "receipt",
+        "task": "receipt-d3-c836ae1477",
+        "mutation": "qty of 'Notebook A4' +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
         ]
       },
       {
@@ -894,16 +1035,16 @@
         ]
       }
     ],
-    "injected": 90,
-    "detected": 90,
+    "injected": 105,
+    "detected": 105,
     "detection_rate": 1.0
   },
   "visual": {
     "exact_duplicate_images": 0,
     "near_duplicate_pairs": 10,
     "near_duplicate_rule": "256-bit dHash distance <= 12",
-    "unique_scene_specs": 216,
-    "pairs_compared": 23220,
+    "unique_scene_specs": 252,
+    "pairs_compared": 31626,
     "per_family": {
       "bars": {
         "mean_dhash_distance": 111.66,
@@ -920,6 +1061,10 @@
       "pie": {
         "mean_dhash_distance": 92.39,
         "min_dhash_distance": 17
+      },
+      "receipt": {
+        "mean_dhash_distance": 100.28,
+        "min_dhash_distance": 13
       },
       "shapes": {
         "mean_dhash_distance": 94.0,
@@ -952,6 +1097,12 @@
       "pie/compare_slices": 36,
       "pie/smallest_slice": 22,
       "pie/pair_over_half": 24,
+      "receipt/total_payable": 36,
+      "receipt/item_count": 36,
+      "receipt/qty_lookup": 36,
+      "receipt/max_amount": 36,
+      "receipt/total_qty": 24,
+      "receipt/audit": 24,
       "shapes/count_color": 36,
       "shapes/count_type": 36,
       "shapes/exists": 36,
@@ -966,21 +1117,21 @@
       "table/argmin": 22,
       "table/column_sum": 24
     },
-    "n_templates": 32,
-    "unique_image_prompt_pairs": 906,
-    "template_entropy": 0.988
+    "n_templates": 38,
+    "unique_image_prompt_pairs": 1098,
+    "template_entropy": 0.99
   },
   "bias": {
     "choice_answer_position_quartiles": {
-      "0": 62,
-      "1": 35,
-      "2": 52,
-      "3": 30
+      "0": 68,
+      "1": 42,
+      "2": 69,
+      "3": 36
     },
-    "position_entropy": 0.97,
+    "position_entropy": 0.972,
     "yes_no": {
-      "no": 35,
-      "yes": 25
+      "no": 45,
+      "yes": 39
     },
     "binary_direction_answers": {
       "increase": 14,
@@ -994,13 +1145,13 @@
       "0": 29,
       "1": 35,
       "2": 36,
-      "3": 26,
-      "4": 14,
-      "5": 13,
-      "6": 6,
-      "7": 11,
-      "8": 9,
-      "9": 6,
+      "3": 32,
+      "4": 23,
+      "5": 15,
+      "6": 13,
+      "7": 18,
+      "8": 12,
+      "9": 8,
       "10": 2,
       "11": 3,
       "12": 4,
@@ -1015,9 +1166,9 @@
   },
   "coverage": {
     "themes": {
-      "light": 123,
-      "paper": 45,
-      "dark": 48
+      "light": 140,
+      "paper": 56,
+      "dark": 56
     },
     "shapes_objects_per_scene": {
       "3": 4,
@@ -1039,29 +1190,32 @@
     }
   },
   "reproducibility": {
-    "checked": 36,
-    "identical": 36,
+    "checked": 42,
+    "identical": 42,
     "mismatches": []
   },
   "verification": {
-    "total_generation_attempts": 219,
-    "accepted": 216,
-    "acceptance_rate": 0.986,
+    "total_generation_attempts": 256,
+    "accepted": 252,
+    "acceptance_rate": 0.984,
     "rejections_by_reason": {
-      "ambiguity_guard": 3
+      "ambiguity_guard": 3,
+      "verification_failed": 1
     },
     "checks_passed_on_accepted": {
       "pixel_value_readback": 72,
-      "answers_rederived_from_pixels": 216,
+      "answers_rederived_from_pixels": 252,
       "pixel_minute_hand_angle": 36,
       "pixel_hour_hand_angle": 36,
+      "pixel_hands_separable": 36,
       "pixel_points_readable": 36,
       "pixel_area_readback": 36,
       "pixel_coverage": 36,
+      "pixel_ocr_readback": 72,
+      "pixel_line_item_count": 36,
       "pixel_count_by_colour": 36,
       "pixel_shape_classification": 36,
-      "pixel_localisation": 36,
-      "pixel_ocr_readback": 36
+      "pixel_localisation": 36
     },
     "per_cell_acceptance": {
       "bars/d1": 1.0,
@@ -1076,6 +1230,9 @@
       "pie/d1": 1.0,
       "pie/d2": 1.0,
       "pie/d3": 1.0,
+      "receipt/d1": 1.0,
+      "receipt/d2": 1.0,
+      "receipt/d3": 0.923,
       "shapes/d1": 1.0,
       "shapes/d2": 1.0,
       "shapes/d3": 1.0,

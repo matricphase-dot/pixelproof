@@ -55,6 +55,13 @@ def mutate(family: str, scene: dict, rng: np.random.Generator) -> tuple[dict, st
     if family == "clock":
         s["m"] = (s["m"] + 7) % 60
         return s, "minute hand moved by 7 minutes"
+    if family == "receipt":
+        r = int(rng.integers(0, len(s["qty"])))
+        if rng.random() < 0.5:
+            s["qty"][r] += 1
+            return s, f"qty of '{s['items'][r]}' +1"
+        s["total"] = round(s["total"] + 1.0, 2)
+        return s, "total payable +1.00"
     raise ValueError(family)
 
 

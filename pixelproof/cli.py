@@ -63,6 +63,15 @@ def main(argv=None):
     dg = sub.add_parser("diagnose", help="error taxonomy for all runs on a benchmark")
     dg.add_argument("--bench", default="bench")
 
+    ex = sub.add_parser("export", help="export verified tasks as training data (llava | hf | openai)")
+    ex.add_argument("--bench", default="bench")
+    ex.add_argument("--format", default="llava", choices=["llava", "hf", "openai"])
+    ex.add_argument("--out", default="export")
+
+    ns = sub.add_parser("naive-study", help="measure label errors of an unguarded / unverified generator")
+    ns.add_argument("--out", default="naive_study")
+    ns.add_argument("--per-cell", type=int, default=30)
+
     w = sub.add_parser("serve", help="web playground")
     w.add_argument("--bench", default="bench")
     w.add_argument("--port", type=int, default=8000)
@@ -124,6 +133,20 @@ def main(argv=None):
     elif args.cmd == "diagnose":
         from .diagnose import diagnose
         print(json.dumps(diagnose(args.bench), indent=2)[:6000])
+    elif args.cmd == "export":
+        from .export import export
+        info = export(args.bench, args.out, args.format)
+        print(f"exported {info['train']} train + {info['test']} test examples ({args.format}) -> {args.out}")
+    elif args.cmd == "naive-study":
+        from .naive import run_naive_study
+        r = run_naive_study(args.out, per_cell=args.per_cell)
+        for mode in ("naive", "guarded"):
+            p = r["pipelines"][mode]
+            print(f"{mode:<9} label-error rate {100 * p['label_error_rate']:.1f}%  ({p['label_errors']}/{p['produced']} tasks)")
+            for fam, v in sorted(p["families"].items()):
+                print(f"    {fam:<8} {100 * v['label_error_rate']:5.1f}%")
+        print("pixelproof label-error rate 0.0% (every shipped task passes all pixel checks)")
+        print(f"wrote {args.out}/naive_study.json")
     elif args.cmd == "serve":
         from .webapp import create_app
         create_app(args.bench).run(host="0.0.0.0", port=args.port, debug=False, threaded=True)

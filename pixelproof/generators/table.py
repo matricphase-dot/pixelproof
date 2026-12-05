@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import THEMES, degrade, font, text_size
 from .vocab import PEOPLE
@@ -162,10 +163,10 @@ class TableGenerator(Generator):
                            tolerance=0.01, params={"col": c, "row": i}))
         c2 = cols[int(rng.integers(0, len(cols)))]
         v = data[c2]
-        if sorted(v)[-1] != sorted(v)[-2]:
+        if core.NAIVE or sorted(v)[-1] != sorted(v)[-2]:
             qs.append(Question("argmax", "comparison", f"Which person has the highest {c2}?", names[int(np.argmax(v))],
                                "choice", choices=list(names), params={"col": c2}))
-        if sorted(v)[0] != sorted(v)[1] and difficulty >= 2:
+        if (core.NAIVE or sorted(v)[0] != sorted(v)[1]) and difficulty >= 2:
             qs.append(Question("argmin", "comparison", f"Which person has the lowest {c2}?", names[int(np.argmin(v))],
                                "choice", choices=list(names), params={"col": c2}))
         c3 = cols[int(rng.integers(0, len(cols)))]
@@ -230,5 +231,10 @@ class TableGenerator(Generator):
                 got = q.answer
             if (isinstance(got, float) and abs(got - float(q.answer)) > 1e-6) or (not isinstance(got, float) and got != q.answer):
                 bad.append(f"{q.template}: pixels say {got}, truth {q.answer}")
+            col = read.get(p.get("col"), [])
+            if q.template in ("argmax", "argmin") and len(col) > 1:
+                srt = sorted(col)
+                if (q.template == "argmax" and srt[-1] == srt[-2]) or (q.template == "argmin" and srt[0] == srt[1]):
+                    bad.append(f"{q.template}: ambiguous, tie in {p['col']}")
         checks.append(Check("answers_rederived_from_pixels", not bad, "; ".join(bad) or "all answers match"))
         return checks

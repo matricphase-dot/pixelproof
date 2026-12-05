@@ -7,6 +7,7 @@ from collections import Counter
 import cv2
 import numpy as np
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import (COLORS, THEMES, color_mask, degrade, finish, open_mask, pick_colors,
                       regular_polygon, star_polygon, supersample)
@@ -76,7 +77,7 @@ class ShapesGenerator(Generator):
             tries += 1
             r = float(rng.uniform(rmin, rmax))
             cx, cy = float(rng.uniform(r + 12, W - r - 12)), float(rng.uniform(r + 12, H - r - 12))
-            if all(math.hypot(cx - s["cx"], cy - s["cy"]) > r + s["r"] + 14 for s in shapes):
+            if core.NAIVE or all(math.hypot(cx - s["cx"], cy - s["cy"]) > r + s["r"] + 14 for s in shapes):
                 shapes.append({
                     "type": str(rng.choice(types)), "color": str(rng.choice(colors)),
                     "cx": round(cx, 1), "cy": round(cy, 1), "r": round(r, 1),
@@ -138,8 +139,8 @@ class ShapesGenerator(Generator):
                     if i == j or done:
                         continue
                     a, b = uniq[i], uniq[j]
-                    horiz = abs(a["cx"] - b["cx"]) >= 60
-                    vert = abs(a["cy"] - b["cy"]) >= 60
+                    horiz = abs(a["cx"] - b["cx"]) >= core.g(60)
+                    vert = abs(a["cy"] - b["cy"]) >= core.g(60)
                     if horiz and (not vert or rng.random() < 0.5):
                         ans = "left" if a["cx"] < b["cx"] else "right"
                         qs.append(Question("relative_lr", "spatial",
@@ -157,7 +158,7 @@ class ShapesGenerator(Generator):
 
         # size comparison: largest shape must be clearly largest
         areas = sorted(((shape_area(s), s) for s in sh), key=lambda x: -x[0])
-        if len(areas) >= 2 and areas[0][0] >= 1.35 * areas[1][0]:
+        if len(areas) >= 2 and areas[0][0] >= (1.0 if core.NAIVE else 1.35) * areas[1][0]:
             qs.append(Question("largest_color", "comparison", "What is the colour of the largest shape?",
                                areas[0][1]["color"], "choice", choices=sorted(colors),
                                aliases={"grey": "gray", "violet": "purple"}))

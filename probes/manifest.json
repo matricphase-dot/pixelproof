@@ -1,23 +1,26 @@
 {
   "name": "PixelProof counterfactual probes",
   "stats": {
-    "base": 36,
-    "theme": 36,
-    "noise": 36,
-    "layout": 36,
+    "base": 42,
+    "theme": 42,
+    "noise": 42,
+    "layout": 42,
     "labels_off": 3,
+    "framing": 42,
+    "options_reversed": 36,
     "labels_on": 3,
     "numerals_off": 6,
     "sweep": 32
   },
   "master_seed": 77,
-  "n_tasks": 188,
-  "n_questions": 691,
+  "n_tasks": 290,
+  "n_questions": 1054,
   "families": [
     "bars",
     "clock",
     "lines",
     "pie",
+    "receipt",
     "shapes",
     "table"
   ],

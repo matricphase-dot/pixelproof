@@ -96,3 +96,71 @@ def test_diagnose_classifies_clock_hand_swap(tmp_path):
     (tmp_path / "runs" / "m" / "responses.jsonl").write_text(json.dumps(rec) + "\n")
     (tmp_path / "runs" / "m" / "model.json").write_text(json.dumps({"model": "m", "kind": "api"}))
     assert diagnose(str(tmp_path))["m"]["clock"]["hand_swap"] == 1
+
+
+# ---------------------------------------------------------------- v2: invoices, naive study, export, prompt probes
+def test_receipt_audit_label_matches_pixel_arithmetic():
+    from pixelproof.factory import generate_task
+    seen = set()
+    for i in range(16):
+        t = generate_task("receipt", 2 + i % 2, 500 + i)
+        assert t.verified
+        audit = [q for q in t.questions if q.template == "audit"][0]
+        assert audit.answer == ("yes" if t.scene["error"] is None else "no")
+        seen.add(audit.answer)
+    assert seen == {"yes", "no"}                      # both verdicts occur
+
+
+def test_receipt_verifier_catches_wrong_total():
+    import copy
+    import numpy as np
+    from pixelproof.core import REGISTRY
+    from pixelproof.factory import generate_task
+    gen = REGISTRY["receipt"]
+    t = generate_task("receipt", 2, 4242)
+    bad = copy.deepcopy(t.scene)
+    bad["total"] = round(bad["total"] + 1.0, 2)
+    img, meta = gen.render(bad, np.random.default_rng(0), 2)
+    assert not all(c.passed for c in gen.verify(img, t.scene, meta, t.questions))
+
+
+def test_naive_mode_is_off_by_default_and_restored():
+    from pixelproof import core
+    from pixelproof.naive import _one
+    assert core.NAIVE is False
+    _one("shapes", 3, 0, naive=True)
+    assert core.NAIVE is False
+
+
+def test_naive_generator_produces_label_errors_that_guards_prevent(tmp_path):
+    from pixelproof.naive import run_naive_study
+    r = run_naive_study(str(tmp_path), per_cell=3, families=["shapes", "pie"], difficulties=(3,))
+    assert r["pipelines"]["naive"]["label_error_rate"] > r["pipelines"]["guarded"]["label_error_rate"]
+
+
+def test_export_llava_and_hf(tmp_path):
+    import json
+    from pixelproof.evaluate import run_eval  # noqa: F401
+    from pixelproof.export import export
+    from pixelproof.factory import build_benchmark
+    b = tmp_path / "b"
+    build_benchmark(str(b), n_per_cell=1, families=["bars", "receipt"], difficulties=(1,), progress=False)
+    info = export(str(b), str(tmp_path / "llava"), "llava")
+    recs = json.load(open(tmp_path / "llava" / "train.json")) + json.load(open(tmp_path / "llava" / "test.json"))
+    assert len(recs) == info["train"] + info["test"] > 0
+    assert recs[0]["conversations"][0]["value"].startswith("<image>")
+    export(str(b), str(tmp_path / "hf"), "hf")
+    assert (tmp_path / "hf" / "train" / "metadata.jsonl").exists()
+
+
+def test_prompt_probes_keep_answers_and_pair_with_base(tmp_path):
+    import json
+    from pixelproof.probes import build_probes
+    build_probes(str(tmp_path), per_family=1, difficulties=(1,), sweep_max=1, sweep_reps=1)
+    qs = [json.loads(l) for l in open(tmp_path / "questions.jsonl")]
+    base = {q["base_q"]: q for q in qs if q["variant"] == "base"}
+    rev = [q for q in qs if q["variant"] == "options_reversed"]
+    assert rev
+    for q in rev:
+        b = base[q["base_q"]]
+        assert q["answer"] == b["answer"] and q["choices"] == list(reversed(b["choices"]))

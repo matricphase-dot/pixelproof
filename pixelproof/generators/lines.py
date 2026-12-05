@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import (COLORS, THEMES, color_mask, degrade, finish, fmt_num, font, nice_axis,
                       pick_colors, supersample, text_size)
@@ -41,13 +42,13 @@ class LineChartGenerator(Generator):
         for i in range(npts):
             order = sorted(names, key=lambda nm_: series[nm_][i])
             for a, b in zip(order, order[1:]):
-                if series[b][i] - series[a][i] < gap:
+                if series[b][i] - series[a][i] < gap and not core.NAIVE:
                     series[b][i] = int(round(series[a][i] + gap))
         axis_max, _ = nice_axis(max(max(v) for v in series.values()))
         # readability guard: series must not coincide at any tick (no occlusion)
         for i in range(npts):
             col = sorted(series[n][i] for n in names)
-            if any(b - a < 0.05 * axis_max for a, b in zip(col, col[1:])):
+            if any(b - a < 0.05 * axis_max for a, b in zip(col, col[1:])) and not core.NAIVE:
                 raise Reject("series overlap at a tick (occlusion)")
         colors = pick_colors(rng, nser, theme)
         unit = str(rng.choice(["Revenue (Rs lakh)", "Active users (k)", "Rainfall (mm)", "Exports (tonnes)", "Downloads (k)"]))
@@ -98,13 +99,13 @@ class LineChartGenerator(Generator):
         vals = series[nm]
         label = f"the {nm} series" if len(names) > 1 else "the line"
         o = np.argsort(vals)
-        if vals[o[-1]] - vals[o[-2]] >= 0.06 * axis_max:
+        if vals[o[-1]] - vals[o[-2]] >= core.g(0.06) * axis_max:
             qs.append(Question("peak_year", "comparison", f"In which year did {label} reach its highest value?",
                                years[o[-1]], "choice", choices=list(years), params={"series": nm}))
         i = int(rng.integers(0, len(years)))
         qs.append(Question("value_at", "value_reading", f"What was the value of {label} in {years[i]}?",
                            vals[i], "float", tolerance=round(0.05 * axis_max, 3), params={"series": nm, "i": i}))
-        pairs = [(a, b) for a in range(len(years)) for b in range(len(years)) if a < b and abs(vals[a] - vals[b]) >= 0.08 * axis_max]
+        pairs = [(a, b) for a in range(len(years)) for b in range(len(years)) if a < b and abs(vals[a] - vals[b]) >= core.g(0.08) * axis_max]
         if pairs:
             a, b = pairs[int(rng.integers(0, len(pairs)))]
             qs.append(Question("trend", "trend", f"Did {label} increase or decrease from {years[a]} to {years[b]}?",
@@ -114,7 +115,7 @@ class LineChartGenerator(Generator):
             cand = []
             for j in range(len(years)):
                 col = sorted(((series[n][j], n) for n in names), reverse=True)
-                if col[0][0] - col[1][0] >= 0.08 * axis_max:
+                if col[0][0] - col[1][0] >= core.g(0.08) * axis_max:
                     cand.append((j, col[0][1]))
             if cand:
                 j, top = cand[int(rng.integers(0, len(cand)))]
@@ -122,7 +123,7 @@ class LineChartGenerator(Generator):
                                    top, "choice", choices=list(names), params={"i": j}))
         if difficulty >= 2:
             ts = [k * axis_max / 10 for k in range(1, 10)]
-            ts = [t for t in ts if all(abs(v - t) >= 0.04 * axis_max for v in vals)]
+            ts = [t for t in ts if all(abs(v - t) >= core.g(0.04) * axis_max for v in vals)]
             if ts:
                 t = ts[int(rng.integers(0, len(ts)))]
                 qs.append(Question("count_years_above", "counting", f"In how many years was {label} above {fmt_num(t)}?",

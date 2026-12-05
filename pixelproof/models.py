@@ -4,7 +4,8 @@ Real models (need an API key or a local server):
   gemini:<model>       Google Gemini via its OpenAI-compatible endpoint   (GEMINI_API_KEY)  - has a free tier
   openai:<model>       OpenAI                                            (OPENAI_API_KEY)
   openrouter:<model>   OpenRouter (Qwen-VL, Llama-Vision, Pixtral, ...)  (OPENROUTER_API_KEY)
-  groq:<model>         Groq                                              (GROQ_API_KEY)
+  groq:<model>         Groq, e.g. groq:meta-llama/llama-4-scout-17b-16e-instruct  (GROQ_API_KEY)
+  xai:<model>          xAI Grok, e.g. xai:grok-4 / xai:grok-2-vision-1212     (XAI_API_KEY)
   together:<model>     Together AI                                       (TOGETHER_API_KEY)
   ollama:<model>       Local Ollama, e.g. ollama:qwen2.5vl:7b, ollama:llava (no key, free)
   anthropic:<model>    Anthropic Messages API                            (ANTHROPIC_API_KEY)
@@ -35,6 +36,7 @@ PRESETS = {
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
     "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+    "xai": ("https://api.x.ai/v1", "XAI_API_KEY"),
     "together": ("https://api.together.xyz/v1", "TOGETHER_API_KEY"),
     "ollama": (os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/v1", None),
 }
@@ -126,7 +128,9 @@ class AnthropicModel(Model):
 # ----------------------------------------------------------------------------- offline models
 def _fmt_answer(q, value):
     if q["answer_type"] == "float":
-        return f"{value:g}" if isinstance(value, (int, float)) else str(value)
+        if isinstance(value, (int, float)):
+            return f"{value:.6f}".rstrip("0").rstrip(".")
+        return str(value)
     return str(value)
 
 

@@ -36,6 +36,7 @@ def diagnose(bench_dir: str) -> dict:
         exist = Counter()
         choice = Counter()
         values = Counter()
+        audit = Counter()
         rel_err = []
         n_unparse = 0
         for r in run["records"]:
@@ -66,6 +67,13 @@ def diagnose(bench_dir: str) -> dict:
             elif q["skill"] == "counting" and q["answer_type"] == "int":
                 if r.get("parsed") is not None:
                     count_signed[int(q["answer"])].append(float(r["parsed"]) - float(q["answer"]))
+            if q["template"] == "audit":
+                if q["answer"] == "no":
+                    audit["bad_total"] += 1
+                    audit["bad_approved"] += r.get("parsed") == "yes"
+                else:
+                    audit["good_total"] += 1
+                    audit["good_flagged"] += r.get("parsed") == "no"
             if q["template"] in ("exists",):
                 if q["answer"] == "no":
                     exist["absent_total"] += 1
@@ -115,6 +123,8 @@ def diagnose(bench_dir: str) -> dict:
             "choice": {**choice, "first_option_share_of_wrong": choice["picked_first_option"] / choice["wrong"] if choice["wrong"] else None,
                        "chance_first_option": None},
             "values": {**values, "median_relative_error": rel_err[len(rel_err) // 2] if rel_err else None},
+            "audit": {**audit, "approval_of_wrong_bills": audit["bad_approved"] / audit["bad_total"] if audit["bad_total"] else None,
+                      "false_alarm_rate": audit["good_flagged"] / audit["good_total"] if audit["good_total"] else None},
             "unparseable": n_unparse,
         }
     with open(os.path.join(bench_dir, "diagnosis.json"), "w") as fh:

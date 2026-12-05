@@ -30,6 +30,16 @@ SKILLS = {
 
 DIFFICULTY_NAMES = {1: "easy", 2: "medium", 3: "hard"}
 
+# NAIVE = True switches off every ambiguity guard (overlap / occlusion / near-tie / tiny-slice rules).
+# Used only by `pixelproof naive-study` to measure how many labels an *unguarded, unverified*
+# generator would get wrong. Never enabled when building benchmarks.
+NAIVE = False
+
+
+def g(x):
+    """Ambiguity margin: x normally, 0 in NAIVE mode."""
+    return 0 if NAIVE else x
+
 
 def stable_seed(*parts: Any) -> int:
     """Deterministic 63-bit seed derived from arbitrary parts (independent of PYTHONHASHSEED)."""

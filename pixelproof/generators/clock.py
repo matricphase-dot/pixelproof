@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 
+from .. import core
 from ..core import Check, Generator, Question, Reject, register
 from ..render import THEMES, degrade, finish, font, supersample, text_size
 
@@ -28,13 +29,13 @@ class ClockGenerator(Generator):
         ha = (h % 12) * 30 + m * 0.5
         ma = m * 6
         sep = abs((ha - ma + 180) % 360 - 180)
-        if sep < 16:
+        if sep < 16 and not core.NAIVE:
             raise Reject("hands overlap")
         numerals = "arabic" if difficulty == 1 else ("arabic" if difficulty == 2 else str(rng.choice(["roman", "none"])))
         second = None
         if difficulty == 3:
             sa = float(rng.uniform(0, 360))
-            if min(abs((sa - ha + 180) % 360 - 180), abs((sa - ma + 180) % 360 - 180)) < 12:
+            if min(abs((sa - ha + 180) % 360 - 180), abs((sa - ma + 180) % 360 - 180)) < 12 and not core.NAIVE:
                 raise Reject("second hand overlaps")
             second = round(sa, 1)
         bgs = ["light", "paper", "dark"]
@@ -126,7 +127,9 @@ class ClockGenerator(Generator):
         h, m = scene["h"], scene["m"]
         dm = abs((pm - m + 30) % 60 - 30)
         checks = [Check("pixel_minute_hand_angle", dm <= 1, f"minute hand at {ma:.1f}° -> {pm} min (truth {m})"),
-                  Check("pixel_hour_hand_angle", ph == h, f"hour hand at {ha:.1f}° -> hour {ph} (truth {h})")]
+                  Check("pixel_hour_hand_angle", ph == h, f"hour hand at {ha:.1f}° -> hour {ph} (truth {h})"),
+                  Check("pixel_hands_separable", abs((ha - ma + 180) % 360 - 180) >= 12,
+                        f"measured hands {abs((ha - ma + 180) % 360 - 180):.1f}° apart (need >= 12° to be unambiguous)")]
         bad = []
         for q in questions:
             if q.template == "hour_hand" and ph != q.answer:
