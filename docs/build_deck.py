@@ -225,6 +225,7 @@ def slides():
 <div class='grid2' style='grid-template-columns:1.2fr .8fr'><img src='{img("fig_invoice.png")}' class='figure'>
 <ul style='font-size:25px'><li>{NICE(MAIN)} reads the printed total correctly <b>{iv['total_payable']:.0f}%</b> of the time.</li>
 <li>But asked “does this bill add up?” it is right only <b>{iv['audit']:.0f}%</b> of the time, worse than a coin flip{f", and approves {da.get('bad_approved', 0)} of {da.get('bad_total', 0)} wrong bills" if da.get('bad_total') else ""}.</li>
+{(lambda B, db: f"<li>The bigger <b>500M</b> model reads the total <b>{B['total_payable']:.0f}%</b> right, yet <b style='color:#dc2626'>approves {db.get('bad_approved', 0)} of {db.get('bad_total', 0)} wrong bills</b>.</li>" if B else "")(INV.get('local:smolvlm-500m'), DG.get('local:smolvlm-500m', {}).get('audit', {}))}
 <li>Counting line items: <b>{iv['item_count']:.0f}%</b>. Summing quantities: <b>{iv['total_qty']:.0f}%</b>.</li>
 <li>This is the gap that matters for invoice processing, expense claims and KYC: <b>reading ≠ reasoning</b>.</li></ul></div>{foot()}</div>""")
     # 8 probes

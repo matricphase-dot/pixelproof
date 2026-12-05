@@ -39,13 +39,13 @@ seed → sample scene spec → guard (reject ties / near-equal values / overlaps
 ## 5. Results on real models (offline, CPU, no API key)
 | Model | Accuracy (95% CI) | n |
 |---|---|---|
-| SmolVLM-500M | 38.3% (33.0–43.9) | 300 (stratified) |
+| SmolVLM-500M | 44.7% (40.4–49.1) | 492 (stratified 300 + all 192 invoice questions) |
 | SmolVLM-256M | 30.4% (27.8–33.2) | 1098 |
 | Random chance | 16.7% (14.6–19.0) | 1098 |
 
-On the identical 300 questions, 256M scores 26.7% and 500M scores 38.3%. Bar charts improve from 38% to 65%; clocks stay at 8–10% for both models.
+On the identical 492 questions, 256M scores 32.9% and 500M scores 44.7% (26.7% → 38.3% on the 300 non-invoice ones). Bar charts improve from 38% to 65%; clocks stay at 8–10% for both models.
 
-**Invoices: read ≠ check.** SmolVLM-256M reads the printed total correctly 94% of the time and looks up quantities at 83%, but answers *"does this bill add up?"* correctly only 33% of the time (below a coin flip): it flags 12/14 correct bills as wrong while approving 4/10 bills with a planted error. It counts line items at 6% and sums quantities at 0%.
+**Invoices: read ≠ check.** SmolVLM-256M reads the printed total correctly 94% of the time and looks up quantities at 83%, but answers *"does this bill add up?"* correctly only 33% of the time (below a coin flip): it flags 12/14 correct bills as wrong while approving 4/10 bills with a planted error. It counts line items at 6% and sums quantities at 0%. SmolVLM-500M reads totals at 100% and quantities at 97%, yet scores a coin-flip 54% on the audit because it **approves 9 of 10 wrong bills**.
 
 **Counterfactual probes** (`probes/`, 290 images, 1,054 questions): the same verified scene is re-rendered with one factor changed, or the question is re-worded / its options reversed.
 SmolVLM-256M keeps its answer in only **49.1%** of invariance pairs. Reversing the answer options flips 28% of answers, a colour-theme swap 22%, re-wording 21%, noise 20% and a layout change 20%. Prompt-only consistency is 48%. Adding value labels raises accuracy from 29% to 47%.
@@ -61,7 +61,7 @@ Also included: a Flask playground, a self-contained HTML report, a Dockerfile an
 
 ## 7. Limitations and next steps
 * Real-model numbers come from small open models; frontier APIs plug in with one flag (`--model gemini:gemini-2.5-flash`) but were not run here, because no API keys were used.
-* SmolVLM-500M was evaluated on a stratified 300-question subset because of CPU time.
+* SmolVLM-500M was evaluated on a stratified 300-question subset plus all 192 invoice questions because of CPU time.
 * Roadmap: invoices, forms and IDs in Indic scripts verified with the same OCR approach, adaptive difficulty search, and maps, gauges, flowcharts and multi-panel dashboards.
 
 ## 8. Reproduce

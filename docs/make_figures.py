@@ -38,7 +38,7 @@ def main():
         w = 0.8 / len(show)
         for i, m in enumerate(show):
             vals = [100 * sums[m]["by_family"].get(f, {}).get("acc", 0) for f in fams]
-            bars = ax.bar([k + (i - (len(show_inv) - 1) / 2) * w for k in range(len(fams))], vals, w * 0.92,
+            bars = ax.bar([k + (i - (len(show) - 1) / 2) * w for k in range(len(fams))], vals, w * 0.92,
                           color=COL.get(m, "#7c3aed"), label=f"{nice(m)} · {100 * sums[m]['acc']:.0f}% overall" + (f" (n={sums[m]['n']})" if sums[m]['n'] < max(x['n'] for x in sums.values()) else ""))
             for b_, v in zip(bars, vals):
                 ax.text(b_.get_x() + b_.get_width() / 2, v + 1.2, f"{v:.0f}", ha="center", fontsize=9, color="#334155")

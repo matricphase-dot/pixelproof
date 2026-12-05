@@ -17,8 +17,8 @@
 | **Validated verifiers** | mutation testing: **105/105 injected label errors caught (100%)** |
 | **Verification measurably matters** | naive-generator study: without pixel verification **28.7%** of synthetic labels are wrong or unprovable (181/630); guard rules alone still leave 1.5%; PixelProof ships 0% |
 | **Reproducible** | same seed → **byte-identical PNG + answers** (42/42 regenerations checked); dataset SHA-256 fingerprint |
-| **Real models, offline** | SmolVLM-256M / 500M run on CPU via ONNX Runtime, no API key: **30.4%** (all 1,098 questions) and **38.3%** (300) vs 16.7% random chance |
-| **Documents: read ≠ check** | SmolVLM-256M reads an invoice total correctly **94%** of the time, but answers *"does this bill add up?"* correctly only **33%** of the time (worse than a coin flip) |
+| **Real models, offline** | SmolVLM-256M / 500M run on CPU via ONNX Runtime, no API key: **30.4%** (all 1,098 questions) and **44.7%** (492) vs 16.7% random chance |
+| **Documents: read ≠ check** | SmolVLM-256M reads an invoice total correctly **94%** of the time, but answers *"does this bill add up?"* correctly only **33%** of the time (worse than a coin flip); SmolVLM-500M reads totals at 100% yet approves 9 of 10 wrong bills |
 | **Counterfactual probes** | same verified scene re-rendered with one factor changed; SmolVLM keeps its answer in only **49%** of cases; reversing the answer options alone flips 28% |
 | **Error taxonomy** | every wrong answer is classified automatically: hand swap, under/over-count, hallucination, option-order bias, near miss |
 | **Training-data export** | `export --format llava | hf | openai` with provenance and a seed-based train/test split |
@@ -71,11 +71,11 @@ Runs are **cached and resumable**: re-running skips questions that are already a
 | Model | Accuracy | 95% CI | n |
 |---|---|---|---|
 | oracle (grader sanity check) | 100% | | 1098 |
-| **SmolVLM-500M** (real, offline) | **38.3%** | 33.0–43.9% | 300 (stratified) |
+| **SmolVLM-500M** (real, offline) | **44.7%** | 40.4–49.1% | 492 (stratified 300 + all 192 invoice questions) |
 | **SmolVLM-256M** (real, offline) | **30.4%** | 27.8–33.2% | 1098 |
 | random chance | 16.7% | 14.6–19.0% | 1098 |
 
-* **Scale helps, but not everywhere.** On the *identical* 300 questions, 256M scores 26.7% and 500M scores 38.3%. Bar charts jump from 38% to 65%, but clocks stay at 8–10% for both models.
+* **Scale helps, but not everywhere.** On the *identical* 492 questions, 256M scores 32.9% and 500M scores 44.7% (on the 300 non-invoice ones: 26.7% → 38.3%). Bar charts jump from 38% to 65%, but clocks stay at 8–10% for both models.
 * **Skills.** 256M: OCR lookup 80%, existence 47%, trend 39%, value reading 36%, comparison 32%, spatial 29%, reasoning 27%, **counting 12%**, **time reading 8%**. Accuracy falls with difficulty: 43% → 27% → 25%.
 * **Hardest templates.** `shapes/count_total` 0%, `table/column_sum` 0%, `clock/read_time` 3%.
 
@@ -93,6 +93,8 @@ The `receipt` family renders realistic Indian GST tax invoices (7 vendors, 3–1
 | **does the bill add up?** (audit) | **33%**: flags 12/14 correct bills as wrong, yet approves 4/10 wrong ones |
 | count the line items | 6% |
 | sum the quantities | 0% |
+
+The bigger **SmolVLM-500M** is even more striking: it reads the total **100%** correctly and looks up quantities at 97%, but its audit accuracy is 54% (a coin flip) because it **approves 9 of 10 wrong bills** (count line items 31%, sum quantities 0%).
 
 Reading is solved; **checking** is not. That is the gap that matters for invoice processing, expense claims and KYC automation.
 
