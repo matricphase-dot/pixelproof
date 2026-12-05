@@ -30,11 +30,16 @@ def duration(path):
 def slide_clip(image, audio, out, dur):
     # gentle Ken-Burns zoom so stills feel alive
     frames = int(dur * 30) + 30
-    vf = (f"scale=3840:-1,zoompan=z='min(zoom+0.00035,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=30,"
+    vf = (f"scale=2880:-1,zoompan=z='min(zoom+0.00035,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=30,"
           f"format=yuv420p")
-    subprocess.run([FF, "-y", "-loglevel", "error", "-loop", "1", "-i", image, "-i", audio, "-vf", vf, "-t", f"{dur + 0.6:.2f}",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-af", "apad",
-                    "-shortest", out], check=True)
+    # two passes: silent video first, then mux audio (zoompan emits frames in a burst; muxing audio in the
+    # same pass makes ffmpeg buffer them all and blows past 1 GB RAM)
+    silent = out.replace(".mp4", "_v.mp4")
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", image, "-vf", vf, "-t", f"{dur + 0.6:.2f}",
+                    "-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", silent], check=True)
+    subprocess.run([FF, "-y", "-loglevel", "error", "-i", silent, "-i", audio, "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+                    "-af", "apad", "-shortest", out], check=True)
+    os.remove(silent)
 
 
 def multi_slide_clip(images, audio, out, dur):
@@ -42,9 +47,9 @@ def multi_slide_clip(images, audio, out, dur):
     for i, im in enumerate(images):
         part = out.replace(".mp4", f"_p{i}.mp4")
         frames = int(share * 30) + 30
-        vf = (f"scale=3840:-1,zoompan=z='min(zoom+0.00035,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=30,"
+        vf = (f"scale=2880:-1,zoompan=z='min(zoom+0.00035,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=30,"
               f"format=yuv420p")
-        subprocess.run([FF, "-y", "-loglevel", "error", "-loop", "1", "-i", im, "-vf", vf, "-t", f"{share:.2f}", "-c:v", "libx264",
+        subprocess.run([FF, "-y", "-loglevel", "error", "-i", im, "-vf", vf, "-t", f"{share:.2f}", "-threads", "2", "-c:v", "libx264",
                         "-preset", "veryfast", "-crf", "20", part], check=True)
         parts.append(part)
     lst = out.replace(".mp4", "_parts.txt")
@@ -72,7 +77,7 @@ def web_clip(script, audio, out, dur):
     webm = [os.path.join(tmp, f) for f in os.listdir(tmp) if f.endswith(".webm")][0]
     subprocess.run([FF, "-y", "-loglevel", "error", "-i", webm, "-i", audio,
                     "-vf", "scale=1920:1080:flags=lanczos,format=yuv420p,fps=30", "-t", f"{dur + 0.6:.2f}",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-af", "apad", "-shortest", out],
+                    "-threads", "2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-af", "apad", "-shortest", out],
                    check=True)
 
 
@@ -133,7 +138,7 @@ def main():
     with open(lst, "w") as fh:
         fh.writelines(f"file '{c}'\n" for c in clips)
     final = os.path.join(ROOT, "docs", "PixelProof_Demo.mp4")
-    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264", "-preset", "medium",
+    subprocess.run([FF, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-threads", "2", "-c:v", "libx264", "-preset", "medium",
                     "-crf", "21", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", final], check=True)
     print("video ->", final, f"{duration(final):.1f}s")
 

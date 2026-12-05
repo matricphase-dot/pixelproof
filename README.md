@@ -270,7 +270,7 @@ For a free public demo on Hugging Face Spaces, see [`deploy/HUGGINGFACE_SPACE.md
 
 * Pitch deck: [`docs/PixelProof_Pitch.pptx`](docs/PixelProof_Pitch.pptx) / [`.pdf`](docs/PixelProof_Pitch.pdf), rebuilt from results with `python docs/make_figures.py && python docs/build_deck.py`
 * Technical explanation: [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md) (approach, validation evidence, results, limitations)
-* Demo video: [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4), about 5½ minutes with narration, rebuilt with `python docs/build_video.py`
+* Demo video: [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4), about 6 minutes with narration, rebuilt with `python docs/build_video.py`
 
 ## Practical impact
 
