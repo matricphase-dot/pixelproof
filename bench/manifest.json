@@ -1,0 +1,153 @@
+{
+  "name": "PixelProof benchmark",
+  "generator_version": "1.0.0",
+  "master_seed": 2026,
+  "n_per_cell": 12,
+  "families": [
+    "bars",
+    "clock",
+    "lines",
+    "pie",
+    "shapes",
+    "table"
+  ],
+  "difficulties": [
+    1,
+    2,
+    3
+  ],
+  "n_tasks": 216,
+  "n_questions": 906,
+  "dataset_sha256": "f26081d8b204009e2a578e20193ed243e1b2f5061bc8fd8dfd55f9928599ab9b",
+  "build_seconds": 20.5,
+  "cells": {
+    "bars/d1": {
+      "tasks": 12,
+      "questions": 46,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "bars/d2": {
+      "tasks": 12,
+      "questions": 68,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "bars/d3": {
+      "tasks": 12,
+      "questions": 62,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "clock/d1": {
+      "tasks": 12,
+      "questions": 33,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "clock/d2": {
+      "tasks": 12,
+      "questions": 34,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "clock/d3": {
+      "tasks": 12,
+      "questions": 34,
+      "attempts": 15,
+      "rejections": {
+        "ambiguity_guard": 3
+      },
+      "acceptance_rate": 0.8
+    },
+    "lines/d1": {
+      "tasks": 12,
+      "questions": 31,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "lines/d2": {
+      "tasks": 12,
+      "questions": 54,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "lines/d3": {
+      "tasks": 12,
+      "questions": 53,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "pie/d1": {
+      "tasks": 12,
+      "questions": 44,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "pie/d2": {
+      "tasks": 12,
+      "questions": 52,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "pie/d3": {
+      "tasks": 12,
+      "questions": 50,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "shapes/d1": {
+      "tasks": 12,
+      "questions": 46,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "shapes/d2": {
+      "tasks": 12,
+      "questions": 75,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "shapes/d3": {
+      "tasks": 12,
+      "questions": 74,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "table/d1": {
+      "tasks": 12,
+      "questions": 35,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "table/d2": {
+      "tasks": 12,
+      "questions": 58,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    },
+    "table/d3": {
+      "tasks": 12,
+      "questions": 57,
+      "attempts": 12,
+      "rejections": {},
+      "acceptance_rate": 1.0
+    }
+  }
+}

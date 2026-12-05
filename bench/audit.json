@@ -1,0 +1,1087 @@
+{
+  "n_tasks": 216,
+  "n_questions": 906,
+  "mutation_testing": {
+    "per_family": {
+      "bars": {
+        "injected": 15,
+        "detected": 15
+      },
+      "clock": {
+        "injected": 15,
+        "detected": 15
+      },
+      "lines": {
+        "injected": 15,
+        "detected": 15
+      },
+      "pie": {
+        "injected": 15,
+        "detected": 15
+      },
+      "shapes": {
+        "injected": 15,
+        "detected": 15
+      },
+      "table": {
+        "injected": 15,
+        "detected": 15
+      }
+    },
+    "examples": [
+      {
+        "family": "bars",
+        "task": "bars-d1-c071a275b0",
+        "mutation": "bar 'Drone' shifted by 8",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d2-312dc6e453",
+        "mutation": "bar 'Sep' shifted by 500",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d3-f8603d0208",
+        "mutation": "bar 'Jun' shifted by 50",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d1-f501bbc09b",
+        "mutation": "bar 'Julia' shifted by 500",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d2-84d57738",
+        "mutation": "bar 'Jan' shifted by 6",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d3-8802805c97",
+        "mutation": "bar 'Swift' shifted by 2",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d1-993d4bc7fe",
+        "mutation": "bar 'Bulls' shifted by 100",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d2-ce6e638813",
+        "mutation": "bar 'Sep' shifted by 100",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d3-e555a2fa9c",
+        "mutation": "bar 'Orange' shifted by 5",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d1-a333d9dfb9",
+        "mutation": "bar 'Mar' shifted by 20",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d2-b22b0bd0",
+        "mutation": "bar 'Mar' shifted by 12",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d3-761939984e",
+        "mutation": "bar 'Agra' shifted by 10",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d1-937ede880c",
+        "mutation": "bar 'Nov' shifted by 4",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d2-4c36bd0129",
+        "mutation": "bar 'Grape' shifted by 2",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "bars",
+        "task": "bars-d3-467f601149",
+        "mutation": "bar 'Banana' shifted by 5",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d1-f9f6f6e463",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d2-3b171f1959",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d3-7be838b005",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d1-7af4979b2",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d2-c709128ca9",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d3-8ee5ac579e",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d1-c736a26257",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d2-3f1f3d5372",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d3-b475a0ff4c",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d1-eb663cc6de",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d2-b8c645c3a6",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d3-5d2ecbaa9b",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d1-5eb6c77393",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d2-4caa2880d5",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "clock",
+        "task": "clock-d3-16d203058b",
+        "mutation": "minute hand moved by 7 minutes",
+        "detected": true,
+        "failed_checks": [
+          "pixel_minute_hand_angle"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d1-bd7895fecf",
+        "mutation": "Beta@2016 shifted by 60",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d2-e2f829214c",
+        "mutation": "Online@2016 shifted by 2",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d3-3c3b8c008d",
+        "mutation": "South@2017 shifted by 12",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d1-97a2b651e6",
+        "mutation": "South@2012 shifted by 30",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d2-b471af8b95",
+        "mutation": "North@2018 shifted by 3",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d3-e21a8eef90",
+        "mutation": "West@2009 shifted by 24",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d1-795c537eb",
+        "mutation": "Model B@2024 shifted by 2",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d2-7a8c3ade71",
+        "mutation": "South@2012 shifted by 2",
+        "detected": true,
+        "failed_checks": [
+          "pixel_points_readable",
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d3-e045ee5629",
+        "mutation": "North@2022 shifted by 60",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d1-2bfa078d5f",
+        "mutation": "Retail@2024 shifted by 7",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d2-4374bbf738",
+        "mutation": "East@2016 shifted by 6",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d3-45dcdd3570",
+        "mutation": "Model A@2022 shifted by 12",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d1-c902afa30f",
+        "mutation": "South@2017 shifted by 96",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d2-37a865c84b",
+        "mutation": "Model A@2017 shifted by 48",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "lines",
+        "task": "lines-d3-923970b524",
+        "mutation": "North@2018 shifted by 60",
+        "detected": true,
+        "failed_checks": [
+          "pixel_value_readback"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d1-dd80f5ffde",
+        "mutation": "5pp moved from 'Plum' to 'Litchi'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d2-68e4909ed9",
+        "mutation": "5pp moved from 'Watch' to 'Drone'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d3-3462f45101",
+        "mutation": "5pp moved from 'Printer' to 'Tablet'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d1-cffbaf0f2",
+        "mutation": "5pp moved from 'Nagpur' to 'Agra'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d2-2887ed90e4",
+        "mutation": "5pp moved from 'Agra' to 'Delhi'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d3-8b683d82f8",
+        "mutation": "5pp moved from 'Lions' to 'Falcons'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d1-ee49cea4e3",
+        "mutation": "5pp moved from 'Falcons' to 'Hawks'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d2-4024486efd",
+        "mutation": "5pp moved from 'Dart' to 'Swift'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d3-f1b77757bc",
+        "mutation": "5pp moved from 'Cobras' to 'Wolves'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d1-b4eff51fa3",
+        "mutation": "5pp moved from 'Rhinos' to 'Falcons'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d2-93d73d5721",
+        "mutation": "5pp moved from 'Plum' to 'Apple'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d3-2dd90cdf",
+        "mutation": "5pp moved from 'Pear' to 'Orange'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d1-d341145223",
+        "mutation": "5pp moved from 'Monitor' to 'Tablet'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d2-9ef750e109",
+        "mutation": "5pp moved from 'Plum' to 'Orange'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "pie",
+        "task": "pie-d3-99e9a1628",
+        "mutation": "5pp moved from 'Ruby' to 'Go'",
+        "detected": true,
+        "failed_checks": [
+          "pixel_area_readback"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d1-9a2dc42fcc",
+        "mutation": "recoloured a red square to blue",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d2-8d83a9cc3e",
+        "mutation": "recoloured a blue circle to green",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d3-a3f4b29dfc",
+        "mutation": "recoloured a purple hexagon to orange",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d1-90cfc9fb59",
+        "mutation": "recoloured a yellow triangle to purple",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d2-5ce84c5db2",
+        "mutation": "recoloured a purple square to red",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d3-d562af614f",
+        "mutation": "removed a green triangle",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d1-26c8a1ef00",
+        "mutation": "recoloured a purple star to yellow",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d2-544a0ee6a3",
+        "mutation": "removed a green circle",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d3-82c87439fa",
+        "mutation": "removed a pink hexagon",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d1-96656012d7",
+        "mutation": "removed a yellow triangle",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d2-f3a81bb75a",
+        "mutation": "removed a teal star",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d3-e5b8c3a85e",
+        "mutation": "removed a yellow square",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d1-e16e6d0837",
+        "mutation": "removed a purple star",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_shape_classification",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d2-ed6f42a45e",
+        "mutation": "recoloured a blue hexagon to red",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "shapes",
+        "task": "shapes-d3-8b55fb19f5",
+        "mutation": "recoloured a green triangle to purple",
+        "detected": true,
+        "failed_checks": [
+          "pixel_count_by_colour",
+          "pixel_localisation",
+          "answers_rederived_from_pixels"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d1-bea06f9fae",
+        "mutation": "cell Isha/Score +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d2-741998c580",
+        "mutation": "cell Meera/Score +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d3-7b958a84c",
+        "mutation": "cell Diya/Age +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d1-12694af2bb",
+        "mutation": "cell Zara/Salary (k) +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d2-f81b093569",
+        "mutation": "cell Aarav/Salary (k) +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d3-40c6a2f58d",
+        "mutation": "cell Kiran/Rating +1.0",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d1-33773d52bc",
+        "mutation": "cell Kiran/Hours +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d2-9e4341d9be",
+        "mutation": "cell Aarav/Hours +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d3-75a6a4d57a",
+        "mutation": "cell Arjun/Orders +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d1-e0f3a2f911",
+        "mutation": "cell Meera/Steps (k) +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d2-e08a295256",
+        "mutation": "cell Ananya/Orders +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d3-1d3c100aee",
+        "mutation": "cell Arjun/Score +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d1-7c05a5984d",
+        "mutation": "cell Meera/Hours +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d2-51af671697",
+        "mutation": "cell Meera/Orders +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      },
+      {
+        "family": "table",
+        "task": "table-d3-891095d947",
+        "mutation": "cell Meera/Steps (k) +1",
+        "detected": true,
+        "failed_checks": [
+          "pixel_ocr_readback"
+        ]
+      }
+    ],
+    "injected": 90,
+    "detected": 90,
+    "detection_rate": 1.0
+  },
+  "visual": {
+    "exact_duplicate_images": 0,
+    "near_duplicate_pairs": 10,
+    "near_duplicate_rule": "256-bit dHash distance <= 12",
+    "unique_scene_specs": 216,
+    "pairs_compared": 23220,
+    "per_family": {
+      "bars": {
+        "mean_dhash_distance": 111.66,
+        "min_dhash_distance": 26
+      },
+      "clock": {
+        "mean_dhash_distance": 55.0,
+        "min_dhash_distance": 3
+      },
+      "lines": {
+        "mean_dhash_distance": 99.23,
+        "min_dhash_distance": 24
+      },
+      "pie": {
+        "mean_dhash_distance": 92.39,
+        "min_dhash_distance": 17
+      },
+      "shapes": {
+        "mean_dhash_distance": 94.0,
+        "min_dhash_distance": 44
+      },
+      "table": {
+        "mean_dhash_distance": 107.29,
+        "min_dhash_distance": 17
+      }
+    }
+  },
+  "questions": {
+    "templates": {
+      "bars/max_category": 28,
+      "bars/min_category": 28,
+      "bars/value_of": 36,
+      "bars/compare_pair": 36,
+      "bars/count_above": 24,
+      "bars/range_diff": 24,
+      "clock/read_time": 36,
+      "clock/minutes_past": 36,
+      "clock/hour_hand": 29,
+      "lines/value_at": 36,
+      "lines/trend": 36,
+      "lines/peak_year": 18,
+      "lines/top_series_at": 24,
+      "lines/count_years_above": 24,
+      "pie/largest_slice": 28,
+      "pie/percent_of": 36,
+      "pie/compare_slices": 36,
+      "pie/smallest_slice": 22,
+      "pie/pair_over_half": 24,
+      "shapes/count_color": 36,
+      "shapes/count_type": 36,
+      "shapes/exists": 36,
+      "shapes/relative_ab": 12,
+      "shapes/relative_lr": 19,
+      "shapes/largest_color": 8,
+      "shapes/count_total": 24,
+      "shapes/count_color_type": 24,
+      "table/lookup": 36,
+      "table/argmax": 32,
+      "table/count_greater": 36,
+      "table/argmin": 22,
+      "table/column_sum": 24
+    },
+    "n_templates": 32,
+    "unique_image_prompt_pairs": 906,
+    "template_entropy": 0.988
+  },
+  "bias": {
+    "choice_answer_position_quartiles": {
+      "0": 62,
+      "1": 35,
+      "2": 52,
+      "3": 30
+    },
+    "position_entropy": 0.97,
+    "yes_no": {
+      "no": 35,
+      "yes": 25
+    },
+    "binary_direction_answers": {
+      "increase": 14,
+      "decrease": 22,
+      "below": 9,
+      "right": 8,
+      "left": 11,
+      "above": 3
+    },
+    "counting_answer_histogram": {
+      "0": 29,
+      "1": 35,
+      "2": 36,
+      "3": 26,
+      "4": 14,
+      "5": 13,
+      "6": 6,
+      "7": 11,
+      "8": 9,
+      "9": 6,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 1,
+      "14": 1,
+      "15": 4,
+      "17": 1,
+      "18": 1,
+      "19": 1,
+      "21": 1
+    }
+  },
+  "coverage": {
+    "themes": {
+      "light": 123,
+      "paper": 45,
+      "dark": 48
+    },
+    "shapes_objects_per_scene": {
+      "3": 4,
+      "4": 4,
+      "5": 2,
+      "6": 3,
+      "7": 4,
+      "8": 4,
+      "10": 1,
+      "11": 2,
+      "12": 2,
+      "13": 1,
+      "14": 1,
+      "15": 4,
+      "17": 1,
+      "18": 1,
+      "19": 1,
+      "21": 1
+    }
+  },
+  "reproducibility": {
+    "checked": 36,
+    "identical": 36,
+    "mismatches": []
+  },
+  "verification": {
+    "total_generation_attempts": 219,
+    "accepted": 216,
+    "acceptance_rate": 0.986,
+    "rejections_by_reason": {
+      "ambiguity_guard": 3
+    },
+    "checks_passed_on_accepted": {
+      "pixel_value_readback": 72,
+      "answers_rederived_from_pixels": 216,
+      "pixel_minute_hand_angle": 36,
+      "pixel_hour_hand_angle": 36,
+      "pixel_points_readable": 36,
+      "pixel_area_readback": 36,
+      "pixel_coverage": 36,
+      "pixel_count_by_colour": 36,
+      "pixel_shape_classification": 36,
+      "pixel_localisation": 36,
+      "pixel_ocr_readback": 36
+    },
+    "per_cell_acceptance": {
+      "bars/d1": 1.0,
+      "bars/d2": 1.0,
+      "bars/d3": 1.0,
+      "clock/d1": 1.0,
+      "clock/d2": 1.0,
+      "clock/d3": 0.8,
+      "lines/d1": 1.0,
+      "lines/d2": 1.0,
+      "lines/d3": 1.0,
+      "pie/d1": 1.0,
+      "pie/d2": 1.0,
+      "pie/d3": 1.0,
+      "shapes/d1": 1.0,
+      "shapes/d2": 1.0,
+      "shapes/d3": 1.0,
+      "table/d1": 1.0,
+      "table/d2": 1.0,
+      "table/d3": 1.0
+    }
+  }
+}
