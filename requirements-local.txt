@@ -1,0 +1,4 @@
+# optional: run real VLMs locally on CPU (no API key, no GPU, ~1 GB RAM)
+onnxruntime>=1.18
+transformers>=4.46
+huggingface_hub>=0.25

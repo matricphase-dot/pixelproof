@@ -1,0 +1,28 @@
+{
+  "name": "PixelProof counterfactual probes",
+  "stats": {
+    "base": 36,
+    "theme": 36,
+    "noise": 36,
+    "layout": 36,
+    "labels_off": 3,
+    "labels_on": 3,
+    "numerals_off": 6,
+    "sweep": 32
+  },
+  "master_seed": 77,
+  "n_tasks": 188,
+  "n_questions": 691,
+  "families": [
+    "bars",
+    "clock",
+    "lines",
+    "pie",
+    "shapes",
+    "table"
+  ],
+  "generator_version": "1.0.0",
+  "build_seconds": 0,
+  "dataset_sha256": "",
+  "cells": {}
+}

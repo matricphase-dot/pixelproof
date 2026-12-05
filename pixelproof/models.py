@@ -212,6 +212,9 @@ def load_model(spec: str) -> Model:
     if spec == "random":
         return RandomModel()
     provider, _, model = spec.partition(":")
+    if provider == "local":
+        from .local_vlm import SmolVLMOnnx
+        return SmolVLMOnnx(model or "smolvlm-256m")
     if provider == "sim":
         return SimulatedModel(model or "frontier")
     if provider == "anthropic":

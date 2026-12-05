@@ -6,6 +6,8 @@
   python -m pixelproof report   --bench bench                 # self-contained HTML dashboard
   python -m pixelproof demo                                   # everything above, offline
   python -m pixelproof show     --family clock --difficulty 3 --seed 42
+  python -m pixelproof probes                                 # counterfactual robustness probes
+  python -m pixelproof diagnose --bench bench                 # error taxonomy
   python -m pixelproof serve                                  # interactive web playground
 """
 from __future__ import annotations
@@ -52,6 +54,14 @@ def main(argv=None):
     s.add_argument("--difficulty", type=int, default=2)
     s.add_argument("--seed", type=int, default=0)
     s.add_argument("--save", default="task.png")
+
+    pb = sub.add_parser("probes", help="build counterfactual probe set (then: eval --bench probes --model ...)")
+    pb.add_argument("--out", default="probes")
+    pb.add_argument("--per-family", type=int, default=3)
+    pb.add_argument("--analyze", action="store_true", help="only analyze existing runs")
+
+    dg = sub.add_parser("diagnose", help="error taxonomy for all runs on a benchmark")
+    dg.add_argument("--bench", default="bench")
 
     w = sub.add_parser("serve", help="web playground")
     w.add_argument("--bench", default="bench")
@@ -100,6 +110,20 @@ def main(argv=None):
             print(f"  [{q.skill}] {q.prompt}  ->  {q.answer}" + (f" (±{q.tolerance:g})" if q.tolerance else ""))
         for c in t.checks:
             print(f"  {'PASS' if c.passed else 'FAIL'} {c.name}: {c.detail}")
+    elif args.cmd == "probes":
+        from .probes import analyze_probes, build_probes
+        if not args.analyze:
+            m = build_probes(args.out, args.per_family)
+            print(json.dumps(m["stats"]), f"{m['n_tasks']} images, {m['n_questions']} questions")
+            print(f"next: python -m pixelproof eval --bench {args.out} --model <spec>   then: python -m pixelproof probes --out {args.out} --analyze")
+        else:
+            res = analyze_probes(args.out)
+            for mname, r in res.items():
+                print(f"{mname:<32} invariance consistency={r['invariance_consistency']:.1%}  " +
+                      "  ".join(f"{v}:flip={x['flip_rate']:.0%}" for v, x in sorted(r['variants'].items())))
+    elif args.cmd == "diagnose":
+        from .diagnose import diagnose
+        print(json.dumps(diagnose(args.bench), indent=2)[:6000])
     elif args.cmd == "serve":
         from .webapp import create_app
         create_app(args.bench).run(host="0.0.0.0", port=args.port, debug=False, threaded=True)

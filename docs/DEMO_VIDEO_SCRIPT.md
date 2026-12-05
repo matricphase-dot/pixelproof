@@ -1,46 +1,19 @@
-# PixelProof: 3-minute demo video script
+# PixelProof: demo video script (about 4:50)
 
-**Setup before recording:** run `python -m pixelproof demo` once, then start `python -m pixelproof serve`.
-Open the playground (http://localhost:8000) in one tab and `bench/report.html` in another. Have a terminal ready.
-If you added a real model (Gemini etc.), re-run `python -m pixelproof report` so it appears in the leaderboard.
-Record at 1080p with OBS or Loom. Speak slowly. It's fine to cut between takes.
+The finished, narrated video is **`docs/PixelProof_Demo.mp4`**. It is built automatically by `python docs/build_video.py` from the slides in `docs/slides/`, the narration audio in `docs/video/*.mp3` and a live Playwright recording of the playground.
+To record it yourself instead (OBS or Loom, 1080p), start `python -m pixelproof serve` and read the narration below.
 
----
+| Time | On screen | Narration |
+|---|---|---|
+| 0:00 | Slide 1 | Hi, I'm Aditya Mehra, and this is PixelProof, a self-verifying visual task factory for the Innodata AI Hackathon, challenge two. PixelProof generates synthetic charts, tables, clocks and shape scenes, asks questions about them, and proves every answer from the pixels before any AI model is tested on it. |
+| 0:21 | Slide 2 | Here's the problem. Vision models now read dashboards, invoices and gauges in production, and a misread bar is a silent, confident error. Static benchmarks go stale and leak into training data. And most synthetic generators simply trust their own renderer. So when a label overlaps or a bar gets clipped, the so-called ground truth is wrong, and the model gets penalised for being right. |
+| 0:45 | Slide 3 | PixelProof treats every task as a claim that must be proven. We sample a seeded scene spec, reject ambiguous scenes like ties or near-equal values, and render with varied themes, layouts and noise. Then an independent computer-vision verifier reads the image back and re-derives every answer. Only when both code paths agree is the task accepted. 219 attempts gave 216 accepted tasks, and the rejects are exactly the cases a human would argue about. |
+| 1:14 | **Live playground**: bars (Medium, seed 7) → pixel checks → clock (Hard, seed 42) → type answers → *Check my answers* → *Ask model* → Random → table → shapes | Let's see it live. In the playground, I pick a task family, a difficulty and a seed, and hit generate. Next to the image, every pixel check is listed with its evidence: bar heights measured from pixels, axis calibration, and occlusion checks. Now a hard analog clock, with a distractor second hand. I can answer the questions myself, check my score, and then ask a model to compare. Random creates a fresh, verified task in a fraction of a second. Here is a table, read back by our template OCR, and a cluttered shape scene for counting. |
+| 1:50 | Slide 5 | Accuracy and validation is the core of the project. Each family has its own verifier: connected components for shapes, pixel runs for bars, palette classification for lines, slice areas for pie charts, glyph-template OCR for tables, and radial darkness profiles for clock hands. Then we test the verifiers themselves. We injected 90 label bugs, such as a bar shifted by ten percent or a clock seven minutes off, and the verifier caught all 90. Every task also regenerates byte for byte from its seed. |
+| 2:23 | Slide 6 | Variation is measured, not claimed. All 216 scene specs are unique, there are zero duplicate images, and answer positions have an entropy of 0.97, so there are no answer shortcuts. 32 question templates span nine skills and three difficulty levels, with six vocabularies, scales from 10 to 5,000, three colour themes, and capture artefacts like blur and JPEG compression. |
+| 2:49 | Slide 7 | Then we tested real vision-language models, fully offline, on two CPU cores, with no API key. SmolVLM-256M scored 28% across all 906 questions, not far above random chance at 17%. On the identical 300 questions, the 500M model rose from 27% to 38%. Scale helps on bars and tables, but clock reading stays near zero for both. Gemini, OpenAI, Claude and Ollama plug in with a single flag. |
+| 3:19 | Slide 8 | Because we own the generator, we can do something static datasets cannot: re-render the exact same verified scene with one factor changed, so the correct answer provably stays the same. Yet SmolVLM gave the same answer in only 48% of these pairs. Simply swapping the colour theme flipped 23% of its answers. And the counting sweep shows the model over-counts tiny scenes and under-counts busy ones by about 40%. |
+| 3:48 | Slide 9 | Because the truth is structured, every wrong answer is classified automatically. The model read just one of 36 clocks correctly. It says no to objects that really are there 81% of the time, yet rarely hallucinates. 39% of its wrong multiple-choice answers were simply the first listed option, and its median error when reading values is 33%. That tells a team exactly which capability to fix. |
+| 4:15 | Slides 11, 12, 13 | PixelProof is built to be reused. A new task family is about 150 lines, and the factory, audit, probes, report and playground pick it up automatically. Evaluation is cached, resumable and rate limited, backed by 43 tests and continuous integration. Teams can use it for model selection, frozen regression tests, unlimited verified training data, and targeted fixes. Next on the roadmap: documents in Indic scripts, and adaptive difficulty search. PixelProof. Don't trust the label. Prove it from the pixels. Thank you. |
 
-### 0:00–0:20 · Hook (show slide 1 / title)
-> "AI models now read charts, tables and dashboards in production. But how do we know when they're right?
-> And who checks the answer key? I built **PixelProof**: a visual task factory where every answer is proven from the pixels before any model is tested on it."
-
-### 0:20–0:50 · The idea (slide 3, pipeline)
-> "Each task starts from a seed. We sample a scene, reject anything ambiguous like ties, overlaps or hidden lines, render it, and ask questions whose answers come from the scene spec.
-> Then a **second, independent code path** reads the rendered image back with computer vision and re-answers every question. A task is accepted only if both paths agree."
-
-### 0:50–1:40 · Live playground (browser)
-1. Family **bars**, difficulty **Medium**, click **Generate**.
-   > "Here's a generated chart and its questions. Under 'Independent pixel verification' you can see the pixel read-back. Every bar was measured from the image to within one unit of the truth."
-2. Switch to **clock**, **Hard**, seed **42**.
-   > "Clocks are famously hard for VLMs. Our verifier finds both hands from radial pixel profiles: minute hand at 47.8 degrees, hour hand at 154, so 5:08."
-3. Type answers yourself → **Check my answers**. Then choose a model → **Ask model**.
-   > "You can play against the AI. Here the model got the time right but misidentified the hour hand."
-4. Click **🎲 Random** twice.
-   > "Every click is a new verified task. The same seed always gives the exact same bytes."
-
-### 1:40–2:20 · Report (browser tab)
-- Top cards: "216 verified images, 906 questions, 99% pass verification, 36/36 bit-exact regenerations, and 90/90 injected label errors caught."
-- Leaderboard + skill heatmap:
-  > "Results by family and by skill. Time reading and multi-step reasoning break first, and accuracy falls as difficulty rises, which shows the difficulty knob works."
-  (If you only have simulated rows, say: "the orange-tagged rows are simulated stand-ins for the offline demo. Plugging in a real model is one command.")
-- Scroll to **Validation** and **Meaningful variation**:
-  > "We test our testers: we inject label bugs like a shifted bar, a recoloured shape or a clock 7 minutes off, and the verifiers catch all 90. Zero duplicate images, balanced answers, no position bias."
-- Show the failure gallery briefly.
-
-### 2:20–2:45 · Terminal
-```bash
-python -m pixelproof generate --n 12        # ~20 s
-python -m pixelproof eval --model gemini:gemini-2.5-flash --limit 240 --rpm 9
-python -m pytest -q                          # 41 passed
-```
-> "It's all a CLI. It works with Gemini, OpenAI, Claude, OpenRouter, Groq or a local Ollama model. Adding a new task family is about 150 lines."
-
-### 2:45–3:00 · Close
-> "PixelProof gives unlimited, uncontaminated, provably correct visual tasks, with diagnostics that show exactly where a model fails. Don't trust the label. Prove it from the pixels. Thank you!"
+**Tips if re-recording:** speak slowly, keep it under 5 minutes, and show the live playground. Judges weight *Working Implementation* at 25%.

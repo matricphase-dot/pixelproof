@@ -70,3 +70,29 @@ def test_benchmark_build_and_oracle(tmp_path):
     run_eval(str(tmp_path), "oracle", quiet=True)
     s = summarize(load_runs(str(tmp_path))["oracle"]["records"])
     assert s["acc"] == 1.0
+
+
+def test_probes_variants_verified_and_analyzable(tmp_path):
+    from pixelproof.evaluate import run_eval
+    from pixelproof.probes import analyze_probes, build_probes
+    m = build_probes(str(tmp_path), per_family=1, difficulties=(1,), sweep_max=3, sweep_reps=1)
+    assert m["stats"]["base"] == len(FAMILIES)
+    assert not any(k.startswith("rejected") for k in m["stats"]), m["stats"]
+    run_eval(str(tmp_path), "oracle", quiet=True)
+    res = analyze_probes(str(tmp_path))["oracle"]
+    assert res["invariance_consistency"] == 1.0          # a perfect model is perfectly invariant
+    assert all(v["flip_rate"] == 0 for v in res["variants"].values())
+    assert res["counting_curve"][3]["acc"] == 1.0
+
+
+def test_diagnose_classifies_clock_hand_swap(tmp_path):
+    import json
+    from pixelproof.diagnose import diagnose
+    (tmp_path / "runs" / "m").mkdir(parents=True)
+    q = {"qid": "c1", "answer_type": "time", "answer": "3:40", "tolerance": 0, "skill": "temporal", "template": "read_time"}
+    (tmp_path / "questions.jsonl").write_text(json.dumps(q) + "\n")
+    rec = {"qid": "c1", "task_id": "t", "family": "clock", "difficulty": 1, "skill": "temporal", "template": "read_time",
+           "answer": "3:40", "response": "8:15", "correct": False, "status": "wrong", "parsed": "8:15"}
+    (tmp_path / "runs" / "m" / "responses.jsonl").write_text(json.dumps(rec) + "\n")
+    (tmp_path / "runs" / "m" / "model.json").write_text(json.dumps({"model": "m", "kind": "api"}))
+    assert diagnose(str(tmp_path))["m"]["clock"]["hand_swap"] == 1

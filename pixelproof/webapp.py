@@ -12,7 +12,7 @@ from flask import Flask, jsonify, request, send_file
 from .core import REGISTRY, SKILLS
 from .factory import generate_task
 from .grading import grade
-from .models import PRESETS, load_model
+from .models import PRESETS, load_model  # noqa: F401
 
 PAGE = r"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PixelProof Playground</title><style>
@@ -98,9 +98,20 @@ def _available_models():
                 out.append(f"{p}:{default}")
     if os.environ.get("ANTHROPIC_API_KEY"):
         out.append("anthropic:claude-sonnet-4-5")
+    if os.environ.get("PIXELPROOF_LOCAL"):
+        out.append("local:smolvlm-256m")
     if os.environ.get("PIXELPROOF_OLLAMA_MODEL"):
         out.append("ollama:" + os.environ["PIXELPROOF_OLLAMA_MODEL"])
     return out + ["sim:frontier", "sim:small", "random"]
+
+
+_MODELS: dict = {}
+
+
+def _model(spec):
+    if spec not in _MODELS:
+        _MODELS[spec] = load_model(spec)
+    return _MODELS[spec]
 
 
 def create_app(bench_dir: str = "bench") -> Flask:
@@ -144,7 +155,7 @@ def create_app(bench_dir: str = "bench") -> Flask:
             t.image.save(fh, format="PNG")
             path = fh.name
         try:
-            resp = load_model(b["model"]).answer(qd, path)
+            resp = _model(b["model"]).answer(qd, path)
             g = grade(qd, resp)
             return jsonify({"response": resp, **g})
         except Exception as e:

@@ -51,6 +51,8 @@ def run_eval(bench_dir: str, model_spec: str, limit: int | None = None, workers:
     out_dir = os.path.join(bench_dir, "runs", slug(model.name))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "responses.jsonl")
+    with open(os.path.join(out_dir, "model.json"), "w") as fh:
+        json.dump({"model": model.name, "kind": model.kind, "spec": model_spec}, fh)
     done = set()
     if os.path.exists(path):
         with open(path) as fh:

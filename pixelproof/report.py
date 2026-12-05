@@ -71,8 +71,17 @@ def difficulty_svg(summaries: dict) -> str:
     return "".join(out)
 
 
-def build_report(bench_dir: str, out: str | None = None) -> str:
+def build_report(bench_dir: str, out: str | None = None, probe_dir: str | None = None) -> str:
     out = out or os.path.join(bench_dir, "report.html")
+    if probe_dir is None:
+        cand = os.path.join(os.path.dirname(os.path.abspath(bench_dir)), "probes")
+        probe_dir = cand if os.path.exists(os.path.join(cand, "questions.jsonl")) else None
+    from .diagnose import diagnose
+    diag = diagnose(bench_dir)
+    probes = None
+    if probe_dir:
+        from .probes import analyze_probes
+        probes = analyze_probes(probe_dir)
     manifest = json.load(open(os.path.join(bench_dir, "manifest.json")))
     audit = json.load(open(os.path.join(bench_dir, "audit.json"))) if os.path.exists(os.path.join(bench_dir, "audit.json")) else None
     tasks = load_tasks(bench_dir)
@@ -130,6 +139,11 @@ def build_report(bench_dir: str, out: str | None = None) -> str:
         mt = audit["mutation_testing"]
         cards.append((f"{mt['detected']}/{mt['injected']}", "injected label errors caught"))
     h.append("<div class='cards'>" + "".join(f"<div class='card'><b>{esc(v)}</b><span>{esc(k)}</span></div>" for v, k in cards) + "</div>")
+
+    # key findings (auto-generated from real-model data)
+    real = [n for n in order if runs[n]["meta"].get("kind") == "api"]
+    if real:
+        h.append(key_findings(real, sums, diag, probes))
 
     # pipeline
     h.append("<section><h2>How the factory works</h2><p class='sub'>Deterministic, self-checking, reproducible. One seed always gives the same bytes.</p><div class='pipe'>"
@@ -213,6 +227,10 @@ def build_report(bench_dir: str, out: str | None = None) -> str:
         h.append(f"<tr><td>Themes covered</td><td>{', '.join(f'{k} {c}' for k, c in audit['coverage']['themes'].items())}</td></tr>")
         h.append("</table></div></section>")
 
+    if probes:
+        h.append(probes_section(probes, probe_dir))
+    h.append(taxonomy_section(diag, order, runs))
+
     # sample gallery: one task per family x difficulty
     h.append("<section><h2>Task gallery</h2><p class='sub'>One generated task per family and difficulty, with ground truth and the pixel checks it passed.</p><div class='grid'>")
     seen = set()
@@ -265,3 +283,170 @@ def build_report(bench_dir: str, out: str | None = None) -> str:
     with open(out, "w") as fh:
         fh.write("".join(h))
     return out
+
+
+def _real_first(models, info):
+    return sorted(models, key=lambda m: (0 if info[m].get("kind") == "api" else 1 if info[m].get("kind") == "simulated" else 2, m))
+
+
+def key_findings(real, sums, diag, probes) -> str:
+    items = []
+    for m in real:
+        s = sums[m]
+        fam = sorted(s["by_family"].items(), key=lambda kv: kv[1]["acc"])
+        sk = sorted(s["by_skill"].items(), key=lambda kv: kv[1]["acc"])
+        items.append(f"<b>{esc(m)}</b> scores <b>{pct(s['acc'])}</b> overall (95% CI {pct(s['ci'][0])}–{pct(s['ci'][1])}, n={s['n']}). "
+                     f"Best: {esc(FAMILY_TITLES.get(fam[-1][0], fam[-1][0]))} ({pct(fam[-1][1]['acc'])}); "
+                     f"worst: {esc(FAMILY_TITLES.get(fam[0][0], fam[0][0]))} ({pct(fam[0][1]['acc'])}). "
+                     f"Weakest skill: <b>{esc(sk[0][0].replace('_', ' '))}</b> ({pct(sk[0][1]['acc'])}).")
+        d = diag.get(m, {})
+        cb = d.get("counting", {}).get("by_true_count", {})
+        if "0-2" in cb and ("6-9" in cb or "10+" in cb):
+            hi = cb.get("10+") or cb.get("6-9")
+            lab = "10+" if "10+" in cb else "6–9"
+            items.append(f"Counting collapses with clutter: exact counts drop from {pct(cb['0-2']['exact'])} (0–2 objects) to "
+                         f"{pct(hi['exact'])} ({lab} objects), mean signed error {hi['mean_signed_error']:+.1f}.")
+        ch = d.get("choice", {})
+        if ch.get("first_option_share_of_wrong") is not None and ch.get("wrong", 0) >= 10:
+            items.append(f"Option-order bias: {pct(ch['first_option_share_of_wrong'])} of its wrong multiple-choice answers are simply the "
+                         f"first listed option; {ch.get('outside_options', 0)} answers named something that was not an option at all.")
+        ex = d.get("existence", {})
+        if ex.get("hallucination_rate") is not None:
+            items.append(f"Hallucination probe: says <i>yes</i> to {pct(ex['hallucination_rate'])} of questions about objects that are absent.")
+        ck = d.get("clock", {})
+        tot = sum(ck.values())
+        if tot:
+            items.append(f"Clock reading: {ck.get('correct', 0)}/{tot} correct; {ck.get('hand_swap', 0)} hour/minute hand swaps, "
+                         f"{ck.get('minute_wrong_hour_right', 0)} right hour but wrong minutes.")
+        if probes and m in probes:
+            pr = probes[m]
+            worst = sorted(((v, x) for v, x in pr["variants"].items() if x["kind"] == "invariance"), key=lambda kv: -kv[1]["flip_rate"])
+            if worst:
+                v, x = worst[0]
+                items.append(f"Robustness: changing only the <b>{esc(v)}</b> of an image (same verified answer) flips <b>{pct(x['flip_rate'])}</b> "
+                             f"of its answers; overall invariance consistency {pct(pr['invariance_consistency'])}.")
+    return ("<section style='border:2px solid #16a34a'><h2>Key findings · real models</h2><p class='sub'>Auto-generated from the evaluation "
+            "data below. Every number links to verified tasks.</p><ul style='margin:0;padding-left:20px;line-height:1.65;font-size:14.5px'>"
+            + "".join(f"<li>{i}</li>" for i in items) + "</ul></section>")
+
+
+def curve_svg(curves: dict) -> str:
+    W, H, pad = 620, 280, 44
+    colors = ["#16a34a", "#2563eb", "#dc2626", "#d97706", "#7c3aed"]
+    allx = sorted({x for c in curves.values() for x in c})
+    if not allx:
+        return ""
+    x0, x1 = min(allx), max(allx)
+    X = lambda x: pad + 10 + (W - pad - 30) * (x - x0) / max(x1 - x0, 1)
+    Y = lambda v: H - pad - (H - 2 * pad) * v
+    o = [f'<svg viewBox="0 0 {W} {H}" width="100%" style="max-width:{W}px">']
+    for k in range(0, 101, 25):
+        o.append(f'<line x1="{pad}" x2="{W - 20}" y1="{Y(k / 100)}" y2="{Y(k / 100)}" stroke="#e2e8f0"/><text x="{pad - 6}" y="{Y(k / 100) + 4}" font-size="11" text-anchor="end" fill="#64748b">{k}%</text>')
+    for x in allx:
+        o.append(f'<text x="{X(x)}" y="{H - pad + 16}" font-size="10.5" text-anchor="middle" fill="#334155">{x}</text>')
+    o.append(f'<text x="{W / 2}" y="{H - 6}" font-size="12" text-anchor="middle" fill="#334155">number of objects in the scene</text>')
+    for i, (name, c) in enumerate(curves.items()):
+        col = colors[i % len(colors)]
+        pts = " ".join(f"{X(x):.1f},{Y(v['acc']):.1f}" for x, v in sorted(c.items()))
+        o.append(f'<polyline fill="none" stroke="{col}" stroke-width="2.5" points="{pts}"/>')
+        for x, v in c.items():
+            o.append(f'<circle cx="{X(x):.1f}" cy="{Y(v["acc"]):.1f}" r="3.5" fill="{col}"/>')
+        o.append(f'<rect x="{W - 190}" y="{14 + 16 * i}" width="12" height="4" fill="{col}"/><text x="{W - 172}" y="{19 + 16 * i}" font-size="11" fill="#334155">{esc(name)}</text>')
+    o.append("</svg>")
+    return "".join(o)
+
+
+def probes_section(probes: dict, probe_dir: str) -> str:
+    models = [m for m in probes if probes[m].get("kind") != "baseline"] or list(probes)
+    h = ["<section><h2>Counterfactual probes · robustness &amp; capability limits</h2><p class='sub'>The <b>same verified scene</b> is "
+         "re-rendered with exactly one factor changed. Invariance probes must not change the answer; aid ablations toggle a visual aid; "
+         "every variant was re-verified from pixels.</p>"]
+    h.append("<table><tr><th>Probe</th><th>Type</th>" + "".join(f"<th colspan='3'>{esc(m)}</th>" for m in models) + "</tr>")
+    h.append("<tr><th></th><th></th>" + "".join("<th>acc before → after</th><th>flip rate</th><th>pairs</th>" for _ in models) + "</tr>")
+    names = sorted({v for m in models for v in probes[m]["variants"]}, key=lambda v: (probes[models[0]]["variants"].get(v, {}).get("kind", "z"), v))
+    desc = {"theme": "colour theme swapped", "noise": "sensor noise + blur + JPEG", "layout": "layout changed (orientation / rotation / row order / numerals)",
+            "labels_on": "value labels added", "labels_off": "value labels removed", "numerals_off": "clock numerals removed", "numerals_on": "clock numerals added"}
+    for v in names:
+        row = f"<tr><td><b>{esc(v)}</b><br><span style='color:#64748b;font-size:12px'>{esc(desc.get(v, ''))}</span></td>"
+        kind = next((probes[m]["variants"][v]["kind"] for m in models if v in probes[m]["variants"]), "")
+        row += f"<td>{esc(kind)}</td>"
+        for m in models:
+            x = probes[m]["variants"].get(v)
+            if not x:
+                row += "<td>–</td><td>–</td><td>–</td>"
+                continue
+            delta = x["var_acc"] - x["base_acc"]
+            row += (f"<td>{pct(x['base_acc'])} → <b style='color:{'#b91c1c' if delta < -0.02 else '#15803d' if delta > 0.02 else '#334155'}'>{pct(x['var_acc'])}</b></td>"
+                    f"<td style='{heat(1 - x['flip_rate'])}'>{pct(x['flip_rate'])}</td><td>{x['pairs']}</td>")
+        h.append(row + "</tr>")
+    h.append("<tr><td colspan='2'><b>Invariance consistency</b> (same answer despite irrelevant change)</td>"
+             + "".join(f"<td colspan='3' style='{heat(probes[m]['invariance_consistency'])}'><b>{pct(probes[m]['invariance_consistency'])}</b></td>" for m in models) + "</tr></table>")
+    curves = {m: probes[m]["counting_curve"] for m in models if probes[m]["counting_curve"]}
+    if curves:
+        h.append("<div class='two'><div><h3 style='margin:22px 0 4px'>Counting capability curve</h3><p class='sub'>Exact-count accuracy on "
+                 "“How many shapes are there?” as the object count grows, every other factor fixed.</p>" + curve_svg(curves) + "</div>"
+                 "<div><h3 style='margin:22px 0 4px'>Predicted vs. true count</h3><p class='sub'>Mean answer per true count. The dashed line is "
+                 "perfect counting; a flat curve means the model is guessing a typical number.</p>" + pred_svg(curves) + "</div></div>")
+    h.append("</section>")
+    return "".join(h)
+
+
+def taxonomy_section(diag: dict, order, runs) -> str:
+    models = [m for m in order if runs[m]["meta"].get("kind") != "baseline" and m in diag]
+    if not models:
+        return ""
+    rows = [
+        ("Clock: hour/minute hand swap", lambda d: d["clock"].get("hand_swap", 0), lambda d: sum(d["clock"].values())),
+        ("Clock: right hour, wrong minutes", lambda d: d["clock"].get("minute_wrong_hour_right", 0), lambda d: sum(d["clock"].values())),
+        ("Clock: right minutes, wrong hour", lambda d: d["clock"].get("hour_wrong_minute_right", 0), lambda d: sum(d["clock"].values())),
+        ("Counting: under-count", lambda d: d["counting"]["under"], lambda d: d["counting"]["under"] + d["counting"]["over"] + d["counting"]["exact"]),
+        ("Counting: over-count", lambda d: d["counting"]["over"], lambda d: d["counting"]["under"] + d["counting"]["over"] + d["counting"]["exact"]),
+        ("Existence: hallucinated “yes”", lambda d: d["existence"].get("hallucinated_yes", 0), lambda d: d["existence"].get("absent_total", 0)),
+        ("Existence: missed a present object", lambda d: d["existence"].get("missed", 0), lambda d: d["existence"].get("present_total", 0)),
+        ("Choice: wrong answer = first listed option", lambda d: d["choice"].get("picked_first_option", 0), lambda d: d["choice"].get("wrong", 0)),
+        ("Choice: answered outside the options", lambda d: d["choice"].get("outside_options", 0), lambda d: d["choice"].get("wrong", 0)),
+        ("Values: near miss (≤ 2× tolerance)", lambda d: d["values"].get("near_miss", 0), lambda d: d["values"].get("total", 0)),
+        ("Values: gross error (> 2× tolerance)", lambda d: d["values"].get("gross_error", 0), lambda d: d["values"].get("total", 0)),
+    ]
+    h = ["<section><h2>Error taxonomy</h2><p class='sub'>Because the truth is structured, wrong answers are classified automatically. "
+         "This shows <i>why</i> a model fails.</p><table><tr><th>Error type</th>" + "".join(f"<th>{esc(m)}</th>" for m in models) + "</tr>"]
+    for name, num, den in rows:
+        cells = []
+        for m in models:
+            try:
+                n_, d_ = num(diag[m]), den(diag[m])
+            except Exception:
+                n_, d_ = 0, 0
+            cells.append(f"<td>{n_}/{d_}" + (f" <span style='color:#64748b'>({100 * n_ / d_:.0f}%)</span>" if d_ else "") + "</td>")
+        h.append(f"<tr><td>{esc(name)}</td>{''.join(cells)}</tr>")
+    h.append("<tr><td>Median relative error on value reading</td>" + "".join(
+        f"<td>{(f'{100 * diag[m]['values']['median_relative_error']:.1f}%' if diag[m]['values'].get('median_relative_error') is not None else '–')}</td>" for m in models) + "</tr>")
+    h.append("</table></section>")
+    return "".join(h)
+
+
+def pred_svg(curves: dict) -> str:
+    W, H, pad = 620, 300, 44
+    colors = ["#16a34a", "#2563eb", "#dc2626", "#d97706"]
+    xs = sorted({int(x) for c in curves.values() for x in c})
+    if not xs:
+        return ""
+    mx = max(xs)
+    X = lambda x: pad + 10 + (W - pad - 30) * (x - 1) / max(mx - 1, 1)
+    Y = lambda v: H - pad - (H - 2 * pad) * min(v, mx) / mx
+    o = [f'<svg viewBox="0 0 {W} {H}" width="100%" style="max-width:{W}px">']
+    for k in range(0, mx + 1, 4):
+        o.append(f'<line x1="{pad}" x2="{W - 20}" y1="{Y(k)}" y2="{Y(k)}" stroke="#e2e8f0"/><text x="{pad - 6}" y="{Y(k) + 4}" font-size="11" text-anchor="end" fill="#64748b">{k}</text>')
+    for x in xs:
+        o.append(f'<text x="{X(x)}" y="{H - pad + 16}" font-size="10.5" text-anchor="middle" fill="#334155">{x}</text>')
+    o.append(f'<line x1="{X(1)}" y1="{Y(1)}" x2="{X(mx)}" y2="{Y(mx)}" stroke="#94a3b8" stroke-dasharray="6 5" stroke-width="2"/>')
+    o.append(f'<text x="{W / 2}" y="{H - 6}" font-size="12" text-anchor="middle" fill="#334155">true number of objects</text>')
+    for i, (name, c) in enumerate(curves.items()):
+        col = colors[i % len(colors)]
+        pts = [(X(int(x)), Y(v["mean_pred"])) for x, v in sorted(c.items(), key=lambda kv: int(kv[0])) if v.get("mean_pred") is not None]
+        o.append(f'<polyline fill="none" stroke="{col}" stroke-width="2.5" points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in pts)}"/>')
+        for a, b in pts:
+            o.append(f'<circle cx="{a:.1f}" cy="{b:.1f}" r="3.5" fill="{col}"/>')
+        o.append(f'<rect x="{pad + 20}" y="{14 + 16 * i}" width="12" height="4" fill="{col}"/><text x="{pad + 38}" y="{19 + 16 * i}" font-size="11" fill="#334155">{esc(name)} (mean answer)</text>')
+    o.append("</svg>")
+    return "".join(o)

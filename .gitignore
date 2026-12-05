@@ -5,3 +5,6 @@ __pycache__/
 .env
 task.png
 /tmp/
+docs/video/clip_*.mp4
+docs/video/rec/
+docs/video/concat.txt
