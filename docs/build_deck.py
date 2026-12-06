@@ -35,6 +35,19 @@ def NICE(m):
     return {"local:smolvlm-256m": "SmolVLM-256M", "local:smolvlm-500m": "SmolVLM-500M", "random": "Random chance"}.get(m, m)
 
 
+
+def make_qr(url, name):
+    """QR code PNG (black on white, quiet zone) saved into docs/img/ for the slides."""
+    try:
+        import qrcode
+    except ImportError:
+        return
+    q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=16, border=2)
+    q.add_data(url)
+    q.make(fit=True)
+    q.make_image(fill_color="black", back_color="white").save(os.path.join(IMG, name))
+
+
 def img(name):
     p = os.path.join(IMG, name)
     if not os.path.exists(p):
@@ -112,13 +125,18 @@ def slides():
     S = []
     n_real = len(REAL)
     real_line = (f"real VLM{'s' if n_real != 1 else ''} evaluated offline" if n_real else "any VLM, one flag")
+    make_qr("https://" + LIVE, "qr_live.png")
+    make_qr("https://" + GITHUB, "qr_github.png")
+    QRL = "<img src='" + img("qr_live.png") + "' style='width:100%;display:block;border-radius:10px'>"
+    QRG = "<img src='" + img("qr_github.png") + "' style='width:100%;display:block;border-radius:10px'>"
     # 1 title
     S.append(f"""<div class='slide dark'>
 <div class='kicker'>Innodata AI Hackathon 2026 · Challenge 02 · Visual Task Factory</div>
 <div class='grid2' style='margin-top:70px'>
  <div><div style='font-size:132px;font-weight:900;letter-spacing:-4px;line-height:1'>PixelProof</div>
  <p style='font-size:40px;line-height:1.3;margin:34px 0 46px;color:#cbd5e1'>A self-verifying visual task factory: <b style='color:#fff'>every answer is proven from the pixels</b> before any AI model is tested on it.</p>
- <p style='font-size:28px'><b>Aditya Mehra</b><br><span class='muted'>aadityamehra289@gmail.com</span></p></div>
+ <div style='display:flex;align-items:center;gap:30px'><div style='width:150px;background:#fff;padding:8px;border-radius:14px'>{QRL}</div>
+ <p style='font-size:28px;margin:0'><b>Aditya Mehra</b><br><span class='muted'>aadityamehra289@gmail.com</span><br><span style='color:#93c5fd;font-size:24px'>Scan to try it live · {LIVE}</span></p></div></div>
  <div><img src='{img("families.png")}' style='width:100%;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)'></div>
 </div>
 <div class='stats' style='position:absolute;left:110px;right:110px;bottom:70px'>
@@ -273,10 +291,10 @@ def slides():
     # 10 demo
     S.append(f"""<div class='slide'><div class='kicker'>Working product · live web app</div><h1>A product, not a script: deploy it from GitHub in minutes</h1>
 <div class='grid2' style='grid-template-columns:1.15fr .85fr'><div><img src='{img("web_evaluate_slide.jpg")}' class='figure'></div>
-<ul style='font-size:24px'><li><b>Benchmark your model</b>: pick Gemini, GPT, Claude, Grok, OpenRouter or any OpenAI-compatible server, paste <i>your</i> key (held in memory only), get accuracy + CI vs reference models on the same verified questions, plus a failure gallery</li>
+<div><ul style='font-size:23px;margin-bottom:8px'><li><b>Benchmark your model</b>: pick Gemini, GPT, Claude, Grok, OpenRouter or any OpenAI-compatible server, paste <i>your</i> key (held in memory only), get accuracy + CI vs reference models on the same verified questions, plus a failure gallery</li>
 <li><b>Dataset generator</b>: choose families, difficulty, size and seed → download pixel-verified data (native, LLaVA, HF, OpenAI)</li>
 <li><b>Playground</b>: generate any task, see every pixel check, beat the AI</li>
-<li>Live now: <b>{LIVE}</b> · Docker · Render · <code>/healthz</code></li></ul></div>{foot()}</div>""")
+</ul><div style='display:flex;align-items:center;gap:26px;margin-top:6px'><div style='width:150px;flex:none;border:2px solid #e2e8f0;padding:6px;border-radius:14px'>{QRL}</div><p style='font-size:24px;margin:0'><b>Scan to try it live</b><br><span style='color:#2563eb'>{LIVE}</span><br><span class='muted'>Docker · Render · <code>/healthz</code></span></p></div></div></div>{foot()}</div>""")
     # 11 engineering
     S.append(f"""<div class='slide'><div class='kicker'>Engineering</div><h1>Built to be reused</h1>
 <div class='grid2e'><ul style='font-size:26px'>
@@ -300,10 +318,13 @@ def slides():
 <h2>Roadmap</h2><ul style='font-size:26px'><li>Invoices, forms and IDs in Indic scripts (Hindi, Tamil…) verified by the same OCR approach</li>
 <li>Adaptive difficulty search: automatically find each model's breaking point</li><li>Maps, flowcharts, gauges, multi-panel dashboards, multi-image and video</li></ul>{foot()}</div>""")
     # 13 close
-    S.append(f"""<div class='slide dark' style='display:flex;flex-direction:column;justify-content:center'>
-<div style='font-size:140px;font-weight:900;letter-spacing:-4px'>PixelProof</div>
+    S.append(f"""<div class='slide dark' style='display:flex;align-items:center;gap:80px'>
+<div style='flex:1'><div style='font-size:140px;font-weight:900;letter-spacing:-4px'>PixelProof</div>
 <p style='font-size:50px;color:#93c5fd;margin:20px 0 60px'>Don't trust the label. Prove it from the pixels.</p>
-<p style='font-size:30px;color:#cbd5e1'>Live demo: <b style='color:#fff'>{LIVE}</b><br>{GITHUB} · Aditya Mehra · aadityamehra289@gmail.com</p></div>""")
+<p style='font-size:30px;color:#cbd5e1'>Live demo: <b style='color:#fff'>{LIVE}</b><br>Code: <b style='color:#fff'>{GITHUB}</b><br>Aditya Mehra · aadityamehra289@gmail.com</p></div>
+<div style='display:flex;flex-direction:column;gap:36px;width:300px;flex:none'>
+<div style='text-align:center'><div style='background:#fff;padding:12px;border-radius:18px'>{QRL}</div><p style='font-size:26px;margin:12px 0 0;color:#fff'><b>Try it live</b></p></div>
+<div style='text-align:center'><div style='background:#fff;padding:12px;border-radius:18px'>{QRG}</div><p style='font-size:26px;margin:12px 0 0;color:#fff'><b>Source code</b></p></div></div></div>""")
     return S
 
 

@@ -14,7 +14,7 @@ Large files: the repo is about 40 MB, including the 22 MB demo video, which is f
 
 ## 2. Put your GitHub URL on the closing slide (optional, 1 min)
 ```bash
-pip install playwright python-pptx pillow && python -m playwright install chromium
+pip install playwright python-pptx pillow qrcode && python -m playwright install chromium
 PIXELPROOF_GITHUB="github.com/matricphase-dot/pixelproof" python docs/build_deck.py
 git commit -am "deck: github link" && git push
 ```
