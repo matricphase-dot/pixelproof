@@ -34,15 +34,44 @@
 | *Verified answers to evaluate model responses* | answers computed from the scene spec **and** re-derived from pixels (`verify()` in every generator); `pixelproof/grading.py` scores replies automatically |
 | *A testing framework that reveals where multimodal AI succeeds or struggles* | `eval`, `diagnose`, `probes`, `report` → per-family / skill / difficulty accuracy, error taxonomy, counterfactual probes (`bench/report.html`) |
 | *Example: bar chart with known values → tallest bar → auto-verify* | [`samples/README.md` §1](samples/README.md): exactly this, with real model answers and the pixel evidence |
-| **Working AI solution** | `python -m pixelproof demo` / `serve` (playground) / Docker; real VLMs evaluated offline |
+| **Working AI solution** | a deployable web app (`serve` / Docker / Render): playground, benchmark-your-model, dataset generator; real VLMs evaluated offline |
 | **Source code** | this repository (MIT) |
 | **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile` |
 | **Sample outputs** | [`samples/README.md`](samples/README.md) (one verified task per family with model answers), `bench/`, `bench/report.html` |
-| **Validation evidence** | `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 53 tests + CI |
+| **Validation evidence** | `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 57 tests + CI |
 | **Brief technical explanation** | [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md) |
 | Demo video / pitch deck | [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4) · [`docs/PixelProof_Pitch.pptx`](docs/PixelProof_Pitch.pptx) / [`.pdf`](docs/PixelProof_Pitch.pdf) |
 
 Judging criteria → evidence: **Working implementation** (demo, playground, Docker, real-model runs) · **Accuracy & validation** (pixel verifiers, mutation test, naive-generator study) · **Meaningful variation** (7 families × 9 skills × 3 difficulties, audit: 0 duplicates, entropy 0.97) · **Originality & engineering** (self-verifying generation, counterfactual probes, error taxonomy, plugin registry, cached evaluator) · **Practical impact & clarity** (invoice audit finding, training-data export, report, docs).
+
+---
+
+## The web product
+
+`python -m pixelproof serve` (or the Docker image) runs a complete web app:
+
+| Page | What it does |
+|---|---|
+| **Home** `/` | the story, live numbers from the shipped benchmark, leaderboard, key findings |
+| **Playground** `/playground` | generate any task live from a seed, see every pixel check, answer it yourself, ask a model |
+| **Benchmark a model** `/evaluate` | pick a provider (Gemini, OpenAI, Claude, Grok, OpenRouter, Groq, Together, any OpenAI-compatible server), paste **your own key**, get accuracy + CI, a comparison with reference models **on the exact same questions**, per-family / skill / difficulty bars, a failure gallery and a JSON download. Keys live only in server memory for that run and are never stored, logged or returned. |
+| **Dataset** `/dataset` | choose families, difficulties, size and seed → PixelProof generates and pixel-verifies the tasks and gives you a zip (native, LLaVA, Hugging Face or OpenAI format); the same settings always give a byte-identical dataset |
+| **Report** `/report` | the full benchmark dashboard |
+
+![Home](docs/img/web_home.jpg)
+![Benchmark a model](docs/img/web_evaluate.jpg)
+![Dataset generator](docs/img/web_dataset.jpg)
+
+## Deploy (free)
+
+The repo deploys as-is from GitHub; every option below uses the included `Dockerfile` (gunicorn, one worker with 8 threads, health check at `/healthz`).
+
+* **Render** (recommended): push to GitHub → [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → pick the repo (it reads `render.yaml`) → Deploy. Or **New → Web Service → Docker**. Free plan; the first build takes about 5 minutes.
+* **Hugging Face Spaces**: see [`deploy/HUGGINGFACE_SPACE.md`](deploy/HUGGINGFACE_SPACE.md).
+* **Railway / Koyeb / Fly.io / Cloud Run**: point them at the repo; they detect the `Dockerfile` and set `$PORT`.
+* **Local Docker**: `docker build -t pixelproof . && docker run -p 7860:7860 pixelproof` → http://localhost:7860
+
+Optional environment variables: `PIXELPROOF_GITHUB` (nav-bar link, e.g. `github.com/you/pixelproof`), `PIXELPROOF_MAX_EVAL_Q` (default 200), `PIXELPROOF_MAX_GEN_PER_CELL` (default 10), `PIXELPROOF_MAX_JOBS` (default 3), and any provider key (e.g. `GEMINI_API_KEY`) to enable "Ask model" in the playground.
 
 ---
 
@@ -51,8 +80,8 @@ Judging criteria → evidence: **Working implementation** (demo, playground, Doc
 ```bash
 pip install -r requirements.txt
 python -m pixelproof demo            # generate → evaluate → audit → bench/report.html
-python -m pixelproof serve           # interactive playground on http://localhost:8000
-python -m pytest -q                  # 53 tests: verification, reproducibility, grader, mutation, probes, taxonomy, invoices, export
+python -m pixelproof serve           # web app on http://localhost:8000 (home, playground, benchmark a model, dataset)
+python -m pytest -q                  # 57 tests: verification, reproducibility, grader, mutation, probes, taxonomy, invoices, export
 ```
 
 ### Evaluate a real model with no API key (local, CPU only)
@@ -269,22 +298,16 @@ pixelproof/
   audit.py         diversity / bias / reproducibility audit
   mutation.py      mutation testing of the verifiers
   report.py        HTML dashboard
-  webapp.py        Flask playground (generate live, see pixel checks, "beat the AI", ask a model)
-tests/             53 pytest tests
+  webapp.py        Flask web product: home, playground, benchmark-your-model, dataset generator, report
+  web_pages.py     page templates (no external assets)
+  service.py       background jobs: bring-your-own-key evaluation, dataset generation + zip export
+tests/             57 pytest tests
 docs/build_deck.py   pitch deck (PDF + PPTX) built from live results
 docs/build_video.py  narrated demo video (slides + live browser recording)
 Dockerfile           one-command deploy (also a Hugging Face Space)
 ```
 
 **Adding a new task family** takes about 150 lines: subclass `Generator`, implement `sample`, `render`, `questions` and `verify`, then decorate it with `@register`. The factory, audit, evaluation, report and playground pick it up automatically.
-
-## Deploy
-
-```bash
-docker build -t pixelproof . && docker run -p 7860:7860 pixelproof     # playground on http://localhost:7860
-```
-
-For a free public demo on Hugging Face Spaces, see [`deploy/HUGGINGFACE_SPACE.md`](deploy/HUGGINGFACE_SPACE.md).
 
 ## Submission materials
 

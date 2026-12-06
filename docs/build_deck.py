@@ -19,7 +19,7 @@ RS = json.load(open(os.path.join(DOCS, "results_summary.json"))) if os.path.exis
 LB, DG, PR = RS.get("leaderboard", {}), RS.get("diagnosis", {}), RS.get("probes", {})
 REAL = sorted([m for m in LB if m.startswith("local:") or (":" in m and not m.startswith("sim:"))], reverse=True)
 MAIN = "local:smolvlm-256m" if "local:smolvlm-256m" in LB else (REAL[0] if REAL else None)
-TESTS = 53
+TESTS = 57
 NS = RS.get("naive_study", {})
 INV = RS.get("invoice", {})
 mt, rep, ver, vis, bias = audit["mutation_testing"], audit["reproducibility"], audit["verification"], audit["visual"], audit["bias"]
@@ -269,9 +269,12 @@ def slides():
 <div style='display:grid;grid-template-columns:repeat(3,1fr);gap:28px'>{''.join(f"<div class='card' style='min-height:230px'><div class='big'>{b}</div><div class='lbl' style='font-size:25px;color:#334155'>{s}</div></div>" for b, s in cards[:6])}</div>
 <p class='muted' style='margin-top:40px;font-size:25px'>Measured on {NICE(MAIN)} (real model). Structured, verified truth lets every wrong answer be classified automatically: hand swap, off-by-one, hallucination, option-order bias, near miss vs gross error.</p>{foot()}</div>""")
     # 10 demo
-    S.append(f"""<div class='slide'><div class='kicker'>Live demo</div><h1>Playground: generate, verify, beat the AI</h1>
-<div class='grid2' style='grid-template-columns:1.45fr .55fr'><img src='{img("playground.png")}' class='figure'>
-<ul style='font-size:25px'><li>Pick any family, difficulty and seed</li><li>See the image, questions and every pixel check with its evidence</li><li>Answer yourself, then ask a model</li><li>One-command Docker / Hugging Face Space deploy</li></ul></div>{foot()}</div>""")
+    S.append(f"""<div class='slide'><div class='kicker'>Working product · live web app</div><h1>A product, not a script: deploy it from GitHub in minutes</h1>
+<div class='grid2' style='grid-template-columns:1.15fr .85fr'><div><img src='{img("web_evaluate_slide.jpg")}' class='figure'></div>
+<ul style='font-size:24px'><li><b>Benchmark your model</b>: pick Gemini, GPT, Claude, Grok, OpenRouter or any OpenAI-compatible server, paste <i>your</i> key (held in memory only), get accuracy + CI vs reference models on the same verified questions, plus a failure gallery</li>
+<li><b>Dataset generator</b>: choose families, difficulty, size and seed → download pixel-verified data (native, LLaVA, HF, OpenAI)</li>
+<li><b>Playground</b>: generate any task, see every pixel check, beat the AI</li>
+<li>Docker · Render blueprint · HF Space · <code>/healthz</code></li></ul></div>{foot()}</div>""")
     # 11 engineering
     S.append(f"""<div class='slide'><div class='kicker'>Engineering</div><h1>Built to be reused</h1>
 <div class='grid2e'><ul style='font-size:26px'>

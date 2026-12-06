@@ -30,7 +30,7 @@ seed → sample scene spec → guard (reject ties / near-equal values / overlaps
 * **Mutation testing of the verifiers:** 105 label bugs were injected, 15 per family (bar shifted by 10%, shape recoloured or deleted, 5 pp moved between pie slices, table cell +1, clock 7 min off, invoice quantity +1 / total altered). **105/105 were caught.**
 * **Reproducibility:** 42/42 tasks regenerate **byte-identically** from their seed. The dataset SHA-256 is recorded in `manifest.json`.
 * **Grader sanity:** the oracle model scores 100% and random scores 16.7%. Accuracy is reported with Wilson 95% CIs. Unparseable replies are counted separately from wrong ones.
-* **Tests:** 53 pytest tests run in GitHub Actions CI.
+* **Tests:** 57 pytest tests run in GitHub Actions CI.
 
 ## 4. Meaningful variation
 252 unique scene specs, 0 exact duplicate images, and 10 near-duplicate pairs out of 31,626 (perceptual hash). Answer-position entropy is 0.97, and yes/no and left/right answers are balanced.
@@ -57,6 +57,7 @@ In the counting sweep (1–16 objects, everything else fixed), at 16 objects the
 Plugin generator registry (a new family is about 150 lines). The evaluator is cached, resumable and concurrent, with rate limiting and retry. Robust answer parsing handles number words, "quarter past three" and `<think>` traces.
 Model adapters: Gemini, OpenAI, Anthropic, xAI Grok, OpenRouter, Groq, Together, Ollama, any OpenAI-compatible server, and local ONNX SmolVLM.
 Training-data export to LLaVA, Hugging Face and OpenAI fine-tuning formats with verification provenance and a seed-based split.
+Web product (`pixelproof/webapp.py`, `service.py`): home page, live playground, a benchmark-your-model page (bring-your-own key held only in memory, stratified sample, comparison with reference models on the same questions, failure gallery) and a dataset generator with zip download; deployable via Docker / Render (`render.yaml`) with a `/healthz` check.
 Also included: a Flask playground, a self-contained HTML report, a Dockerfile and Hugging Face Space instructions.
 
 ## 7. Limitations and next steps

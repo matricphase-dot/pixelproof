@@ -1,3 +1,4 @@
+import json
 import os
 
 import pytest
@@ -164,3 +165,61 @@ def test_prompt_probes_keep_answers_and_pair_with_base(tmp_path):
     for q in rev:
         b = base[q["base_q"]]
         assert q["answer"] == b["answer"] and q["choices"] == list(reversed(b["choices"]))
+
+
+# ----------------------------------------------------------------------------- web product
+def _wait_job(client, jid, timeout=60):
+    import time as _t
+    t0 = _t.time()
+    while _t.time() - t0 < timeout:
+        j = client.get(f"/api/jobs/{jid}").get_json()
+        if j["state"] != "running":
+            return j
+        _t.sleep(0.3)
+    raise AssertionError("job did not finish")
+
+
+@pytest.fixture(scope="module")
+def web(tmp_path_factory):
+    from pixelproof.factory import build_benchmark
+    from pixelproof.webapp import create_app
+    d = str(tmp_path_factory.mktemp("webbench"))
+    build_benchmark(d, n_per_cell=1, progress=False)
+    return create_app(d).test_client()
+
+
+def test_web_pages_and_health(web):
+    for p in ["/", "/playground", "/evaluate", "/dataset", "/healthz"]:
+        assert web.get(p).status_code == 200, p
+    assert web.get("/healthz").get_json()["ok"] is True
+
+
+def test_web_evaluate_builtin_and_key_validation(web):
+    r = web.post("/api/evaluate", json={"provider": "openai", "model": "gpt-4o-mini"})
+    assert r.status_code == 400 and "API key" in r.get_json()["error"]
+    r = web.post("/api/evaluate", json={"provider": "builtin", "model": "oracle", "n": 12})
+    assert r.status_code == 200
+    j = _wait_job(web, r.get_json()["id"])
+    assert j["state"] == "done" and j["result"]["acc"] == 1.0 and j["result"]["n"] == 12
+
+
+def test_web_key_never_returned(web, monkeypatch):
+    import pixelproof.models as M
+    monkeypatch.setattr(M.OpenAICompatModel, "answer", lambda self, q, p: "42")
+    r = web.post("/api/evaluate", json={"provider": "openai", "model": "x", "api_key": "sk-SECRET-123", "n": 6})
+    jid = r.get_json()["id"]
+    j = _wait_job(web, jid)
+    assert "sk-SECRET-123" not in json.dumps(j) and "sk-SECRET-123" not in r.get_data(as_text=True)
+    from pixelproof import service
+    assert "sk-SECRET-123" not in json.dumps(service.public(service.get(jid)), default=str)
+
+
+def test_web_dataset_generation_download(web):
+    import io as _io
+    import zipfile as _zf
+    r = web.post("/api/dataset", json={"families": ["bars", "receipt"], "difficulties": [2], "per_cell": 2, "seed": 5, "format": "llava"})
+    j = _wait_job(web, r.get_json()["id"])
+    assert j["state"] == "done" and j["manifest"]["n_tasks"] == 4
+    z = _zf.ZipFile(_io.BytesIO(web.get(f"/api/jobs/{j['id']}/download").data))
+    names = z.namelist()
+    assert any(n.endswith("train.json") for n in names) and any(n.endswith(".png") for n in names)
