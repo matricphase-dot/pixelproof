@@ -8,3 +8,5 @@ task.png
 docs/video/clip_*.mp4
 docs/video/rec/
 docs/video/concat.txt
+repro/
+export/

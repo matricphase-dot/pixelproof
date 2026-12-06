@@ -13,6 +13,7 @@ DOCS = os.path.join(ROOT, "docs")
 IMG = os.path.join(DOCS, "img")
 GITHUB = os.environ.get("PIXELPROOF_GITHUB", "github.com/matricphase-dot/pixelproof")
 LIVE = os.environ.get("PIXELPROOF_LIVE", "pixelproof-axxg.onrender.com")
+RM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "validation", "metrics.json")))
 
 audit = json.load(open(os.path.join(ROOT, "bench", "audit.json")))
 man = json.load(open(os.path.join(ROOT, "bench", "manifest.json")))
@@ -173,7 +174,7 @@ def slides():
 <div><div class='card' style='background:#0f172a;color:#fff;margin-bottom:24px'><div class='kicker' style='color:#93c5fd'>Mutation testing</div>
 <div class='big' style='color:#fff;font-size:110px;margin:10px 0'>{mt['detected']}/{mt['injected']}</div>
 <p style='font-size:24px;color:#cbd5e1'>injected label bugs caught: bar shifted 10%, shape recoloured or deleted, 5 pp moved between slices, table cell +1, clock 7 min off, invoice qty +1</p></div>
-<div class='grid2e' style='gap:24px'><div class='card'><div class='big' style='font-size:58px'>{rep['identical']}/{rep['checked']}</div><div class='lbl'>byte-identical regenerations</div></div>
+<div class='grid2e' style='gap:24px'><div class='card'><div class='big' style='font-size:58px'>{RM['checks_passed']}/{RM['checks_total']}</div><div class='lbl'>one-command reproduction checks: full rebuild, same SHA-256</div></div>
 <div class='card'><div class='big' style='font-size:58px'>{TESTS}</div><div class='lbl'>automated tests + CI</div></div></div></div></div>{foot()}</div>""")
     # 5b naive-generator study
     if NS.get("naive"):

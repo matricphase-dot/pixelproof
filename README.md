@@ -32,6 +32,27 @@
 
 ---
 
+## For judges: verify everything in one command (Docker, offline, about 3 minutes)
+
+```bash
+git clone https://github.com/matricphase-dot/pixelproof && cd pixelproof
+docker build -t pixelproof .
+docker run --rm pixelproof python scripts/reproduce.py     # 13 automated checks, exit code 0 = all pass
+docker run --rm -p 7860:7860 pixelproof                   # the web app at http://localhost:7860
+```
+
+Without Docker: `pip install -r requirements.txt && python scripts/reproduce.py`.
+The script starts from an empty directory and works through these steps:
+1. runs the 57 tests;
+2. **regenerates the whole 252-task benchmark and checks its SHA-256 against the committed one**;
+3. re-runs mutation testing (105/105 planted label bugs caught) and the byte-identical regeneration check;
+4. checks the grader with the oracle (100%) and random (chance level) models;
+5. **re-grades all 1,590 stored SmolVLM answers** and confirms every verdict matches;
+6. reproduces the naive-generator ablation (28.7% → 0%);
+7. builds the export and the report.
+
+Latest run: **13/13 passed in 145 s on 2 CPUs**. See [`validation/`](validation/README.md), which also covers failure cases, documented manual fixes (none to outputs) and deployment evidence.
+
 ## Official submission checklist (Hack2skill · Challenge 02)
 
 | Official requirement | Where it is in this repo |
@@ -42,9 +63,9 @@
 | *Example: bar chart with known values → tallest bar → auto-verify* | [`samples/README.md` §1](samples/README.md): exactly this, with real model answers and the pixel evidence |
 | **Working AI solution** | **live at [pixelproof-axxg.onrender.com](https://pixelproof-axxg.onrender.com)**: playground, benchmark-your-model, dataset generator; also `serve` / Docker; real VLMs evaluated offline |
 | **Source code** | this repository (MIT) |
-| **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile` |
+| **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile`, one-command check `scripts/reproduce.py` |
 | **Sample outputs** | [`samples/README.md`](samples/README.md) (one verified task per family with model answers), `bench/`, `bench/report.html` |
-| **Validation evidence** | `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 57 tests + CI |
+| **Validation evidence** | **[`validation/`](validation/README.md)**: reproduction log (13/13 checks), metrics, failure cases, manual-fix log · `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 57 tests + CI |
 | **Brief technical explanation** | [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md) |
 | Demo video / pitch deck | [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4) · [`docs/PixelProof_Pitch.pptx`](docs/PixelProof_Pitch.pptx) / [`.pdf`](docs/PixelProof_Pitch.pdf) |
 
@@ -87,6 +108,7 @@ Optional environment variables: `PIXELPROOF_GITHUB` (nav-bar link, e.g. `github.
 pip install -r requirements.txt
 python -m pixelproof demo            # generate → evaluate → audit → bench/report.html
 python -m pixelproof serve           # web app on http://localhost:8000 (home, playground, benchmark a model, dataset)
+python scripts/reproduce.py          # full end-to-end check: regenerate, verify SHA-256, mutation tests, re-grade (~2.5 min)
 python -m pytest -q                  # 57 tests: verification, reproducibility, grader, mutation, probes, taxonomy, invoices, export
 ```
 

@@ -5,11 +5,12 @@
 .pytest_cache
 .shot_*
 probes/
-naive_study/
+naive_study/examples/
+repro/
+export/
 docs/video/
 docs/slides/
 docs/*.mp4
 docs/*.pptx
 docs/*.pdf
-export/
 bench/runs/*/raw*

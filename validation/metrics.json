@@ -1,0 +1,168 @@
+{
+ "generated": "2026-12-06T14:23:12+0000",
+ "python": "3.13.18",
+ "platform": "Linux-6.1.190+-x86_64-with-glibc2.41",
+ "cpus": 2,
+ "total_seconds": 144.2,
+ "checks_passed": 13,
+ "checks_total": 13,
+ "dataset_sha256": "c1e57e522215a01e3b557f13eff02d95cca5834d925e0e0ee0459aae3114bada",
+ "steps": [
+  {
+   "step": "1. Test suite (pytest)",
+   "cmd": "/usr/local/bin/python3 -m pytest -q -p no:cacheprovider",
+   "exit_code": 0,
+   "seconds": 28.1
+  },
+  {
+   "step": "2. Generate the full benchmark from scratch",
+   "cmd": "/usr/local/bin/python3 -m pixelproof generate --out /home/user/pixelproof/repro/bench --n 12 --seed 2026",
+   "exit_code": 0,
+   "seconds": 24.4
+  },
+  {
+   "step": "3. Audit (mutation testing, regeneration, duplicates, bias)",
+   "cmd": "/usr/local/bin/python3 -m pixelproof audit --bench /home/user/pixelproof/repro/bench",
+   "exit_code": 0,
+   "seconds": 19.9
+  },
+  {
+   "step": "4. Evaluate baselines on the fresh build",
+   "cmd": "/usr/local/bin/python3 -m pixelproof eval --bench /home/user/pixelproof/repro/bench --model oracle --model random --model sim:frontier --model sim:small --workers 4",
+   "exit_code": 0,
+   "seconds": 0.8
+  },
+  {
+   "step": "6. Naive-generator ablation (no guards, no pixel verification)",
+   "cmd": "/usr/local/bin/python3 -m pixelproof naive-study --out /home/user/pixelproof/repro/naive_study --per-cell 30",
+   "exit_code": 0,
+   "seconds": 68.9
+  },
+  {
+   "step": "7a. Export verified tasks as training data (LLaVA)",
+   "cmd": "/usr/local/bin/python3 -m pixelproof export --bench /home/user/pixelproof/repro/bench --format llava --out /home/user/pixelproof/repro/export",
+   "exit_code": 0,
+   "seconds": 1.0
+  },
+  {
+   "step": "7b. Build the HTML report",
+   "cmd": "/usr/local/bin/python3 -m pixelproof report --bench /home/user/pixelproof/repro/bench",
+   "exit_code": 0,
+   "seconds": 0.7
+  }
+ ],
+ "checks": [
+  {
+   "check": "all tests pass",
+   "pass": true,
+   "detail": "57 passed in 27.63s"
+  },
+  {
+   "check": "benchmark regenerates bit-for-bit",
+   "pass": true,
+   "detail": "fresh c1e57e522215a01e\u2026 vs committed c1e57e522215a01e\u2026 \u00b7 252 tasks / 1098 questions in 24.2 s"
+  },
+  {
+   "check": "every shipped task passed pixel verification",
+   "pass": true,
+   "detail": "252 accepted of 256 attempts; rejected ones were resampled, never shipped"
+  },
+  {
+   "check": "mutation testing: verifiers catch every planted label bug",
+   "pass": true,
+   "detail": "105/105 caught across 7 families"
+  },
+  {
+   "check": "byte-identical regeneration from seeds",
+   "pass": true,
+   "detail": "42/42 tasks identical"
+  },
+  {
+   "check": "no duplicate images",
+   "pass": true,
+   "detail": "0 exact duplicates \u00b7 10 near-duplicate pairs of 31626"
+  },
+  {
+   "check": "answer position is not guessable",
+   "pass": true,
+   "detail": "normalised answer-position entropy 0.972"
+  },
+  {
+   "check": "grader sanity: oracle scores 100 %",
+   "pass": true,
+   "detail": "100.0% on 1098 questions"
+  },
+  {
+   "check": "grader sanity: random is near chance",
+   "pass": true,
+   "detail": "16.7%"
+  },
+  {
+   "check": "local:smolvlm-256m: stored verdicts reproduce",
+   "pass": true,
+   "detail": "1098/1098 identical \u00b7 accuracy 30.4%"
+  },
+  {
+   "check": "local:smolvlm-500m: stored verdicts reproduce",
+   "pass": true,
+   "detail": "492/492 identical \u00b7 accuracy 44.7%"
+  },
+  {
+   "check": "naive-generator ablation reproduces",
+   "pass": true,
+   "detail": "naive 28.7% vs guarded 1.5% vs PixelProof 0% \u00b7 committed study: 181 naive errors, fresh: 181"
+  },
+  {
+   "check": "export + report build",
+   "pass": true,
+   "detail": "repro/export/, repro/bench/report.html"
+  }
+ ],
+ "baselines": {
+  "oracle": {
+   "acc": 1.0,
+   "n": 1098,
+   "ci": [
+    0.9965,
+    1.0
+   ]
+  },
+  "random": {
+   "acc": 0.1667,
+   "n": 1098,
+   "ci": [
+    0.1458,
+    0.1899
+   ]
+  },
+  "sim:frontier": {
+   "acc": 0.8388,
+   "n": 1098,
+   "ci": [
+    0.8159,
+    0.8594
+   ]
+  },
+  "sim:small": {
+   "acc": 0.6148,
+   "n": 1098,
+   "ci": [
+    0.5856,
+    0.6431
+   ]
+  }
+ },
+ "real_model_regrade": {
+  "local:smolvlm-256m": {
+   "n": 1098,
+   "verdicts_reproduced": 1098,
+   "accuracy": 0.3042
+  },
+  "local:smolvlm-500m": {
+   "n": 492,
+   "verdicts_reproduced": 492,
+   "accuracy": 0.4472
+  }
+ },
+ "quick": false
+}

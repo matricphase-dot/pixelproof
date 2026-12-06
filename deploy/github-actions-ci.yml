@@ -9,4 +9,6 @@ jobs:
         with: {python-version: "3.11"}
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+      - name: End-to-end reproduction (regenerate benchmark, check SHA-256, mutation tests, baselines, re-grade)
+        run: python scripts/reproduce.py --quick
       - run: python -m pixelproof demo --out ci_bench --n 2
