@@ -18,6 +18,20 @@ def slug(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", s)
 
 
+def stratified(qs: list[dict], limit: int) -> list[dict]:
+    """Round-robin across family x difficulty so small runs stay representative."""
+    cells = defaultdict(list)
+    for q in qs:
+        cells[(q["family"], q["difficulty"])].append(q)
+    picked, i = [], 0
+    while len(picked) < min(limit, len(qs)):
+        for k in sorted(cells):
+            if i < len(cells[k]) and len(picked) < limit:
+                picked.append(cells[k][i])
+        i += 1
+    return picked
+
+
 def run_eval(bench_dir: str, model_spec: str, limit: int | None = None, workers: int = 4,
              families=None, quiet=False, rpm: float | None = None) -> str:
     import threading
@@ -37,17 +51,7 @@ def run_eval(bench_dir: str, model_spec: str, limit: int | None = None, workers:
     if families:
         qs = [q for q in qs if q["family"] in families]
     if limit:
-        # stratified subset: round-robin across family x difficulty so small runs stay representative
-        cells = defaultdict(list)
-        for q in qs:
-            cells[(q["family"], q["difficulty"])].append(q)
-        picked, i = [], 0
-        while len(picked) < min(limit, len(qs)):
-            for k in sorted(cells):
-                if i < len(cells[k]) and len(picked) < limit:
-                    picked.append(cells[k][i])
-            i += 1
-        qs = picked
+        qs = stratified(qs, limit)
     out_dir = os.path.join(bench_dir, "runs", slug(model.name))
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "responses.jsonl")

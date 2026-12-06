@@ -1,0 +1,15 @@
+.git
+.github
+**/__pycache__
+*.pyc
+.pytest_cache
+.shot_*
+probes/
+naive_study/
+docs/video/
+docs/slides/
+docs/*.mp4
+docs/*.pptx
+docs/*.pdf
+export/
+bench/runs/*/raw*

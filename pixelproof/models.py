@@ -80,10 +80,11 @@ def _post_with_retry(url, headers, payload, timeout=120, tries=7):
 
 
 class OpenAICompatModel(Model):
-    def __init__(self, provider: str, model: str, base_url: str, key_env):
+    def __init__(self, provider: str, model: str, base_url: str, key_env, key: str | None = None):
         self.name = f"{provider}:{model}"
         self.model, self.base_url = model, base_url.rstrip("/")
-        self.key = os.environ.get(key_env, "") if key_env else os.environ.get("COMPAT_API_KEY", "")
+        # an explicitly passed key (web UI, kept in memory only) wins over the environment
+        self.key = key or (os.environ.get(key_env, "") if key_env else os.environ.get("COMPAT_API_KEY", ""))
         if key_env and not self.key:
             raise SystemExit(f"Set {key_env} to evaluate {self.name}")
 
@@ -108,10 +109,10 @@ class OpenAICompatModel(Model):
 
 
 class AnthropicModel(Model):
-    def __init__(self, model: str):
+    def __init__(self, model: str, key: str | None = None):
         self.name = f"anthropic:{model}"
         self.model = model
-        self.key = os.environ.get("ANTHROPIC_API_KEY", "")
+        self.key = key or os.environ.get("ANTHROPIC_API_KEY", "")
         if not self.key:
             raise SystemExit("Set ANTHROPIC_API_KEY")
 
@@ -210,7 +211,7 @@ class SimulatedModel(Model):
         return str(gt)
 
 
-def load_model(spec: str) -> Model:
+def load_model(spec: str, api_key: str | None = None) -> Model:
     if spec == "oracle":
         return OracleModel()
     if spec == "random":
@@ -222,11 +223,11 @@ def load_model(spec: str) -> Model:
     if provider == "sim":
         return SimulatedModel(model or "frontier")
     if provider == "anthropic":
-        return AnthropicModel(model)
+        return AnthropicModel(model, key=api_key)
     if provider == "compat":
-        model, _, url = model.partition("@")
-        return OpenAICompatModel("compat", model, url, None)
+        model, _, url = model.rpartition("@") if "@http" in model else model.partition("@")
+        return OpenAICompatModel("compat", model, url, None, key=api_key)
     if provider in PRESETS:
         url, env = PRESETS[provider]
-        return OpenAICompatModel(provider, model, url, env)
+        return OpenAICompatModel(provider, model, url, env, key=api_key)
     raise SystemExit(f"Unknown model spec '{spec}'. See pixelproof/models.py for options.")

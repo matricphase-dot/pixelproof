@@ -86,7 +86,7 @@ def _wait(pg, s):
 
 
 def play_playground(pg, dur):
-    pg.goto(URL)
+    pg.goto(URL.rstrip("/") + "/playground")
     _wait(pg, 2.5)
     pg.select_option("#family", "bars"); pg.select_option("#difficulty", "2"); pg.fill("#seed", "7"); pg.click("text=Generate")
     _wait(pg, dur * 0.18)

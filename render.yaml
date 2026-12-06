@@ -1,0 +1,17 @@
+# One-click deploy on Render (free plan): https://render.com/deploy?repo=<your GitHub repo URL>
+services:
+  - type: web
+    name: pixelproof
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PIXELPROOF_GITHUB        # shown as the GitHub link in the navigation bar
+        sync: false
+      - key: PIXELPROOF_MAX_EVAL_Q    # cap on questions per "benchmark your model" run
+        value: "200"
+      - key: PIXELPROOF_MAX_GEN_PER_CELL
+        value: "10"
+      - key: GEMINI_API_KEY           # optional: enables "Ask model" with Gemini in the playground
+        sync: false
