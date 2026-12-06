@@ -86,8 +86,9 @@ def _available_models():
     out = []
     for p, (_, env) in PRESETS.items():
         if env and os.environ.get(env):
-            default = {"gemini": "gemini-2.5-flash", "openai": "gpt-4o-mini", "openrouter": "qwen/qwen2.5-vl-72b-instruct",
-                       "groq": "meta-llama/llama-4-scout-17b-16e-instruct", "together": "meta-llama/Llama-4-Scout-17B-16E-Instruct"}.get(p)
+            default = os.environ.get(f"PIXELPROOF_{p.upper()}_MODEL") or {
+                "gemini": "gemini-2.5-flash", "openai": "gpt-4o-mini", "openrouter": "qwen/qwen2.5-vl-72b-instruct", "xai": "grok-4",
+                "groq": "meta-llama/llama-4-scout-17b-16e-instruct", "together": "meta-llama/Llama-4-Scout-17B-16E-Instruct"}.get(p)
             if default:
                 out.append(f"{p}:{default}")
     if os.environ.get("ANTHROPIC_API_KEY"):
@@ -100,6 +101,9 @@ def _available_models():
 
 
 _MODELS: dict = {}
+_ASK_CACHE: dict = {}          # (model, family, difficulty, seed, i) -> graded answer; repeated clicks cost nothing
+_ASK_CALLS: list = []          # timestamps of paid API calls (public-demo budget)
+ASK_PER_HOUR = int(os.environ.get("PIXELPROOF_ASK_PER_HOUR", "120"))
 
 
 def _model(spec):
@@ -114,7 +118,7 @@ def create_app(bench_dir: str = "bench") -> Flask:
         bench_dir = os.path.join(ROOT, bench_dir)
     github = os.environ.get("PIXELPROOF_GITHUB", "")
     fams = "".join(f'<option value="{f}">{f} — {REGISTRY[f].description.split(" probing")[0]}</option>' for f in sorted(REGISTRY))
-    models = "".join(f'<option value="{m}">{m}{" (simulated)" if m.startswith("sim:") else ""}</option>' for m in _available_models())
+    models = "".join(f'<option value="{m}">{m}{" (simulated)" if m.startswith("sim:") else (" (real)" if ":" in m else "")}</option>' for m in _available_models())
     play = web_pages.layout("Playground", "playground", "<style>" + PLAY_CSS + "</style>" + PLAY_BODY.replace("__FAMILIES__", fams).replace("__MODELS__", models),
                             PLAY_SCRIPT, github)
     fam_names = {f: f"{f} · {REGISTRY[f].description.split(' probing')[0].split(' (')[0]}" for f in sorted(REGISTRY)}
@@ -212,6 +216,17 @@ def create_app(bench_dir: str = "bench") -> Flask:
         b = request.get_json(force=True)
         if b["model"] not in _available_models():
             return jsonify({"error": "model not enabled"}), 400
+        ck = (b["model"], b["family"], int(b["difficulty"]), int(b["seed"]), int(b["i"]))
+        if ck in _ASK_CACHE:
+            return jsonify(_ASK_CACHE[ck] | {"cached": True})
+        paid = not (b["model"].startswith("sim:") or b["model"] in ("random", "oracle") or b["model"].startswith(("local:", "ollama:")))
+        if paid:
+            import time as _time
+            now = _time.time()
+            _ASK_CALLS[:] = [x for x in _ASK_CALLS if now - x < 3600]
+            if len(_ASK_CALLS) >= ASK_PER_HOUR:
+                return jsonify({"error": "hourly demo budget for this model reached; try a simulated model or Benchmark a model with your own key"})
+            _ASK_CALLS.append(now)
         t = _task(b["family"], b["difficulty"], b["seed"])
         q = t.questions[int(b["i"])]
         qd = asdict(q) | {"full_prompt": q.full_prompt(), "family": t.family, "difficulty": t.difficulty}
@@ -220,8 +235,10 @@ def create_app(bench_dir: str = "bench") -> Flask:
             path = fh.name
         try:
             resp = _model(b["model"]).answer(qd, path)
-            g = grade(qd, resp)
-            return jsonify({"response": resp, **g})
+            out = {"response": resp, **grade(qd, resp)}
+            if len(_ASK_CACHE) < 5000:
+                _ASK_CACHE[ck] = out
+            return jsonify(out)
         except Exception as e:
             return jsonify({"error": str(e)[:200]})
         finally:

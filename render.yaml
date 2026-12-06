@@ -13,5 +13,11 @@ services:
         value: "200"
       - key: PIXELPROOF_MAX_GEN_PER_CELL
         value: "10"
-      - key: GEMINI_API_KEY           # optional: enables "Ask model" with Gemini in the playground
+      - key: XAI_API_KEY              # optional secret: enables "Ask model" with Grok in the playground
+        sync: false
+      - key: PIXELPROOF_XAI_MODEL     # Grok vision model used by the playground
+        value: grok-4
+      - key: PIXELPROOF_ASK_PER_HOUR  # cap on paid "Ask model" calls per hour (protects your credits)
+        value: "120"
+      - key: GEMINI_API_KEY           # optional secret: enables "Ask model" with Gemini in the playground
         sync: false
