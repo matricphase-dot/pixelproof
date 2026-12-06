@@ -6,6 +6,8 @@
 
 *(free hosting: the first visit after a quiet period takes up to a minute to wake up)*
 
+[![CI](https://github.com/matricphase-dot/pixelproof/actions/workflows/ci.yml/badge.svg)](https://github.com/matricphase-dot/pixelproof/actions/workflows/ci.yml) ![tests](https://img.shields.io/badge/tests-58%20passing-brightgreen) ![reproduce](https://img.shields.io/badge/reproduce.py-13%2F13%20checks-brightgreen) ![python](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue) ![license](https://img.shields.io/badge/license-MIT-blue)
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/matricphase-dot/pixelproof)
 
 > Multimodal models can describe images, read charts and answer visual questions. **How often are they actually right?**
