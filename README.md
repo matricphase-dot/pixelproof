@@ -1,6 +1,8 @@
 # PixelProof: a self-verifying Visual Task Factory
 
-**Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory**
+**Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory** · [github.com/matricphase-dot/pixelproof](https://github.com/matricphase-dot/pixelproof)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/matricphase-dot/pixelproof)
 
 > Multimodal models can describe images, read charts and answer visual questions. **How often are they actually right?**
 > PixelProof generates unlimited synthetic visual tasks whose answers are **known by construction and then independently re-derived from the rendered pixels**. Only tasks that pass that second check go into the benchmark. It then scores any vision-language model and shows exactly where it fails.

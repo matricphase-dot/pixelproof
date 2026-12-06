@@ -7,7 +7,7 @@ What's left is **publishing** (about 20 minutes).
 ```bash
 cd pixelproof
 # create an EMPTY public repo named 'pixelproof' on github.com (no README), then:
-git remote add origin https://github.com/<your-username>/pixelproof.git
+git remote add origin https://github.com/matricphase-dot/pixelproof.git
 git branch -M main && git push -u origin main
 ```
 Large files: the repo is about 40 MB, including the 22 MB demo video, which is fine for GitHub (the per-file limit is 100 MB).
@@ -15,7 +15,7 @@ Large files: the repo is about 40 MB, including the 22 MB demo video, which is f
 ## 2. Put your GitHub URL on the closing slide (optional, 1 min)
 ```bash
 pip install playwright python-pptx pillow && python -m playwright install chromium
-PIXELPROOF_GITHUB="github.com/<your-username>/pixelproof" python docs/build_deck.py
+PIXELPROOF_GITHUB="github.com/matricphase-dot/pixelproof" python docs/build_deck.py
 git commit -am "deck: github link" && git push
 ```
 

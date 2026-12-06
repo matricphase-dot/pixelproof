@@ -11,7 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 IMG = os.path.join(DOCS, "img")
-GITHUB = os.environ.get("PIXELPROOF_GITHUB", "github.com/&lt;your-username&gt;/pixelproof")
+GITHUB = os.environ.get("PIXELPROOF_GITHUB", "github.com/matricphase-dot/pixelproof")
 
 audit = json.load(open(os.path.join(ROOT, "bench", "audit.json")))
 man = json.load(open(os.path.join(ROOT, "bench", "manifest.json")))
