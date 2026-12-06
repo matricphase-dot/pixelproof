@@ -1,6 +1,10 @@
 # PixelProof: a self-verifying Visual Task Factory
 
-**Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory** · [github.com/matricphase-dot/pixelproof](https://github.com/matricphase-dot/pixelproof)
+**Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory**
+
+### 🔴 Live demo: **[pixelproof-axxg.onrender.com](https://pixelproof-axxg.onrender.com)** · try the [Playground](https://pixelproof-axxg.onrender.com/playground), [Benchmark a model](https://pixelproof-axxg.onrender.com/evaluate) and the [Dataset generator](https://pixelproof-axxg.onrender.com/dataset)
+
+*(free hosting: the first visit after a quiet period takes up to a minute to wake up)*
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/matricphase-dot/pixelproof)
 
@@ -36,7 +40,7 @@
 | *Verified answers to evaluate model responses* | answers computed from the scene spec **and** re-derived from pixels (`verify()` in every generator); `pixelproof/grading.py` scores replies automatically |
 | *A testing framework that reveals where multimodal AI succeeds or struggles* | `eval`, `diagnose`, `probes`, `report` → per-family / skill / difficulty accuracy, error taxonomy, counterfactual probes (`bench/report.html`) |
 | *Example: bar chart with known values → tallest bar → auto-verify* | [`samples/README.md` §1](samples/README.md): exactly this, with real model answers and the pixel evidence |
-| **Working AI solution** | a deployable web app (`serve` / Docker / Render): playground, benchmark-your-model, dataset generator; real VLMs evaluated offline |
+| **Working AI solution** | **live at [pixelproof-axxg.onrender.com](https://pixelproof-axxg.onrender.com)**: playground, benchmark-your-model, dataset generator; also `serve` / Docker; real VLMs evaluated offline |
 | **Source code** | this repository (MIT) |
 | **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile` |
 | **Sample outputs** | [`samples/README.md`](samples/README.md) (one verified task per family with model answers), `bench/`, `bench/report.html` |

@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 IMG = os.path.join(DOCS, "img")
 GITHUB = os.environ.get("PIXELPROOF_GITHUB", "github.com/matricphase-dot/pixelproof")
+LIVE = os.environ.get("PIXELPROOF_LIVE", "pixelproof-axxg.onrender.com")
 
 audit = json.load(open(os.path.join(ROOT, "bench", "audit.json")))
 man = json.load(open(os.path.join(ROOT, "bench", "manifest.json")))
@@ -274,7 +275,7 @@ def slides():
 <ul style='font-size:24px'><li><b>Benchmark your model</b>: pick Gemini, GPT, Claude, Grok, OpenRouter or any OpenAI-compatible server, paste <i>your</i> key (held in memory only), get accuracy + CI vs reference models on the same verified questions, plus a failure gallery</li>
 <li><b>Dataset generator</b>: choose families, difficulty, size and seed → download pixel-verified data (native, LLaVA, HF, OpenAI)</li>
 <li><b>Playground</b>: generate any task, see every pixel check, beat the AI</li>
-<li>Docker · Render blueprint · HF Space · <code>/healthz</code></li></ul></div>{foot()}</div>""")
+<li>Live now: <b>{LIVE}</b> · Docker · Render · <code>/healthz</code></li></ul></div>{foot()}</div>""")
     # 11 engineering
     S.append(f"""<div class='slide'><div class='kicker'>Engineering</div><h1>Built to be reused</h1>
 <div class='grid2e'><ul style='font-size:26px'>
@@ -301,7 +302,7 @@ def slides():
     S.append(f"""<div class='slide dark' style='display:flex;flex-direction:column;justify-content:center'>
 <div style='font-size:140px;font-weight:900;letter-spacing:-4px'>PixelProof</div>
 <p style='font-size:50px;color:#93c5fd;margin:20px 0 60px'>Don't trust the label. Prove it from the pixels.</p>
-<p style='font-size:30px;color:#cbd5e1'>{GITHUB} · Aditya Mehra · aadityamehra289@gmail.com</p></div>""")
+<p style='font-size:30px;color:#cbd5e1'>Live demo: <b style='color:#fff'>{LIVE}</b><br>{GITHUB} · Aditya Mehra · aadityamehra289@gmail.com</p></div>""")
     return S
 
 

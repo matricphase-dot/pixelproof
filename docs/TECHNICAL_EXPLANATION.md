@@ -2,6 +2,8 @@
 
 **Innodata AI Hackathon 2026 · Challenge 02: Visual Task Factory** · Aditya Mehra (aadityamehra289@gmail.com)
 
+Live demo: https://pixelproof-axxg.onrender.com · Code: https://github.com/matricphase-dot/pixelproof
+
 ## 1. Problem
 To measure how well a vision-language model (VLM) understands an image, you need questions whose answers are *certainly* correct.
 Static benchmarks leak into training data and go stale. Naive synthetic generators trust their own renderer, so overlapping labels, clipped bars or hidden lines silently corrupt the "ground truth".

@@ -241,7 +241,7 @@ def dataset(families: dict, max_per_cell: int, github: str = "") -> str:
 </div>"""
     script = r"""
 const vals=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
-function est(){const t=vals('fam').length*vals('dif').length*(+per.value||0);document.getElementById('est').textContent=`${t} tasks · about ${Math.max(1,Math.round(t*0.12))} s`}
+function est(){const t=vals('fam').length*vals('dif').length*(+per.value||0);document.getElementById('est').textContent=`${t} tasks · about ${Math.max(2,Math.round(t*0.7))} s`}
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',est));est();
 async function start(){err.style.display='none';go.disabled=true;
  try{const j=await postJSON('api/dataset',{families:vals('fam'),difficulties:vals('dif').map(Number),per_cell:+per.value,seed:+seed.value,format:fmt.value});poll(j.id)}
