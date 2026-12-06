@@ -21,7 +21,7 @@ RS = json.load(open(os.path.join(DOCS, "results_summary.json"))) if os.path.exis
 LB, DG, PR = RS.get("leaderboard", {}), RS.get("diagnosis", {}), RS.get("probes", {})
 REAL = sorted([m for m in LB if m.startswith("local:") or (":" in m and not m.startswith("sim:"))], reverse=True)
 MAIN = "local:smolvlm-256m" if "local:smolvlm-256m" in LB else (REAL[0] if REAL else None)
-TESTS = 57
+TESTS = 58
 NS = RS.get("naive_study", {})
 INV = RS.get("invoice", {})
 mt, rep, ver, vis, bias = audit["mutation_testing"], audit["reproducibility"], audit["verification"], audit["visual"], audit["bias"]

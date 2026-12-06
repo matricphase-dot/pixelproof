@@ -20,6 +20,10 @@ FAMILY_TITLES = {"bars": "Bar charts", "lines": "Line charts", "pie": "Pie chart
                  "receipt": "GST invoices"}
 
 
+
+def _pct_or_dash(x):
+    return "–" if x is None else f"{100 * x:.1f}%"
+
 def esc(x) -> str:
     return html.escape(str(x))
 
@@ -432,7 +436,7 @@ def taxonomy_section(diag: dict, order, runs) -> str:
             cells.append(f"<td>{n_}/{d_}" + (f" <span style='color:#64748b'>({100 * n_ / d_:.0f}%)</span>" if d_ else "") + "</td>")
         h.append(f"<tr><td>{esc(name)}</td>{''.join(cells)}</tr>")
     h.append("<tr><td>Median relative error on value reading</td>" + "".join(
-        f"<td>{(f'{100 * diag[m]['values']['median_relative_error']:.1f}%' if diag[m]['values'].get('median_relative_error') is not None else '–')}</td>" for m in models) + "</tr>")
+        "<td>" + _pct_or_dash(diag[m]["values"].get("median_relative_error")) + "</td>" for m in models) + "</tr>")
     h.append("</table></section>")
     return "".join(h)
 

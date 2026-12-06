@@ -43,7 +43,7 @@ docker run --rm -p 7860:7860 pixelproof                   # the web app at http:
 
 Without Docker: `pip install -r requirements.txt && python scripts/reproduce.py`.
 The script starts from an empty directory and works through these steps:
-1. runs the 57 tests;
+1. runs the 58 tests;
 2. **regenerates the whole 252-task benchmark and checks its SHA-256 against the committed one**;
 3. re-runs mutation testing (105/105 planted label bugs caught) and the byte-identical regeneration check;
 4. checks the grader with the oracle (100%) and random (chance level) models;
@@ -65,7 +65,7 @@ Latest run: **13/13 passed in 145 s on 2 CPUs**. See [`validation/`](validation/
 | **Source code** | this repository (MIT) |
 | **Setup instructions** | [Quick start](#quick-start-about-30-seconds-no-api-key-needed) below, `requirements.txt`, `Dockerfile`, one-command check `scripts/reproduce.py` |
 | **Sample outputs** | [`samples/README.md`](samples/README.md) (one verified task per family with model answers), `bench/`, `bench/report.html` |
-| **Validation evidence** | **[`validation/`](validation/README.md)**: reproduction log (13/13 checks), metrics, failure cases, manual-fix log · `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 57 tests + CI |
+| **Validation evidence** | **[`validation/`](validation/README.md)**: reproduction log (13/13 checks), metrics, failure cases, manual-fix log · `bench/audit.json` (mutation test 105/105, 42/42 byte-identical regenerations, diversity, bias), `naive_study/naive_study.json` (28.7% → 0% wrong labels), 58 tests + CI |
 | **Brief technical explanation** | [`docs/TECHNICAL_EXPLANATION.md`](docs/TECHNICAL_EXPLANATION.md) |
 | Demo video / pitch deck | [`docs/PixelProof_Demo.mp4`](docs/PixelProof_Demo.mp4) · [`docs/PixelProof_Pitch.pptx`](docs/PixelProof_Pitch.pptx) / [`.pdf`](docs/PixelProof_Pitch.pdf) |
 
@@ -109,7 +109,7 @@ pip install -r requirements.txt
 python -m pixelproof demo            # generate → evaluate → audit → bench/report.html
 python -m pixelproof serve           # web app on http://localhost:8000 (home, playground, benchmark a model, dataset)
 python scripts/reproduce.py          # full end-to-end check: regenerate, verify SHA-256, mutation tests, re-grade (~2.5 min)
-python -m pytest -q                  # 57 tests: verification, reproducibility, grader, mutation, probes, taxonomy, invoices, export
+python -m pytest -q                  # 58 tests: verification, reproducibility, grader, mutation, probes, taxonomy, invoices, export
 ```
 
 ### Evaluate a real model with no API key (local, CPU only)
@@ -329,7 +329,7 @@ pixelproof/
   webapp.py        Flask web product: home, playground, benchmark-your-model, dataset generator, report
   web_pages.py     page templates (no external assets)
   service.py       background jobs: bring-your-own-key evaluation, dataset generation + zip export
-tests/             57 pytest tests
+tests/             58 pytest tests
 docs/build_deck.py   pitch deck (PDF + PPTX) built from live results
 docs/build_video.py  narrated demo video (slides + live browser recording)
 Dockerfile           one-command deploy (also a Hugging Face Space)

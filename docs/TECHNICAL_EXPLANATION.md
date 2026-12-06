@@ -40,7 +40,7 @@ seed → sample scene spec → guard (reject ties / near-equal values / overlaps
 * **Mutation testing of the verifiers:** 105 label bugs were injected, 15 per family (bar shifted by 10%, shape recoloured or deleted, 5 pp moved between pie slices, table cell +1, clock 7 min off, invoice quantity +1 / total altered). **105/105 were caught.**
 * **Reproducibility:** 42/42 tasks regenerate **byte-identically** from their seed. The dataset SHA-256 is recorded in `manifest.json`.
 * **Grader sanity:** the oracle model scores 100% and random scores 16.7%. Accuracy is reported with Wilson 95% CIs. Unparseable replies are counted separately from wrong ones.
-* **Tests:** 57 pytest tests run in GitHub Actions CI.
+* **Tests:** 58 pytest tests and the reproduction script run in GitHub Actions CI.
 
 ## 4. Meaningful variation
 252 unique scene specs, 0 exact duplicate images, and 10 near-duplicate pairs out of 31,626 (perceptual hash). Answer-position entropy is 0.97, and yes/no and left/right answers are balanced.

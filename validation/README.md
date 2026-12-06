@@ -7,13 +7,13 @@ To re-create every number from an empty directory, offline and without API keys,
 python scripts/reproduce.py            # or: make reproduce   ·   docker run --rm pixelproof python scripts/reproduce.py
 ```
 
-**Latest run: 13/13 checks passed in about 145 s on 2 CPUs.** See [`REPRODUCE_LOG.md`](REPRODUCE_LOG.md) and [`metrics.json`](metrics.json). The script exits non-zero if any check fails.
+**Latest run: 13/13 checks passed in 151 s, Python 3.11 (same as the Docker image), 2 CPUs, clean environment with only `requirements.txt`.** See [`REPRODUCE_LOG.md`](REPRODUCE_LOG.md) and [`metrics.json`](metrics.json). The script exits non-zero if any check fails.
 
 ## 1. What the reproduction script checks
 
 | # | Check | Result |
 |---|---|---|
-| 1 | Test suite (`pytest`) | 57/57 pass |
+| 1 | Test suite (`pytest`) | 58/58 pass |
 | 2 | Regenerate the full benchmark from seed 2026 → dataset SHA-256 equals the committed one | `c1e57e52…` identical (252 tasks, 1,098 questions, 24 s) |
 | 3 | Every shipped task passed pixel verification | 252 accepted of 256 attempts; the 4 rejected were resampled |
 | 4 | **Mutation testing**: planted label bugs must be caught by the pixel verifiers | **105/105 caught** (15 per family × 7) |
@@ -70,7 +70,9 @@ The naive study shows the failures this prevents: overlapping shapes counted wro
 | Running the local VLM on full image tiles exhausted 2 GB of RAM | Sequential tile processing (`--workers 1`) |
 | Partial model runs showed misleading per-family scores | The report only compares models on questions they have all answered |
 
-## 5. Deployment evidence
+## 5. Cross-machine and deployment evidence
+
+- **Cross-machine reproducibility.** GitHub Actions runs the reproduction on every push (a different machine: Python 3.11, 4 CPUs). There the full benchmark also rebuilt to the **same SHA-256** (`c1e57e52…`). The CI run also exposed one line in `report.py` that only Python ≥ 3.12 accepts; it is fixed, and a test now imports every module.
 
 - **Live:** https://pixelproof-axxg.onrender.com, built by Render from this repo's `Dockerfile`, so the Docker image builds and runs on a standard host.
 - **Smoke test of the live site:**

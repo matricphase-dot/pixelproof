@@ -223,3 +223,15 @@ def test_web_dataset_generation_download(web):
     z = _zf.ZipFile(_io.BytesIO(web.get(f"/api/jobs/{j['id']}/download").data))
     names = z.namelist()
     assert any(n.endswith("train.json") for n in names) and any(n.endswith(".png") for n in names)
+
+
+def test_every_module_imports():
+    """Catches syntax that only newer Pythons accept (the Docker image runs 3.11)."""
+    import importlib
+    import pkgutil
+    import pixelproof
+    skip = {"pixelproof.local_vlm", "pixelproof.__main__"}   # optional heavy deps; __main__ runs the CLI
+    names = [m.name for m in pkgutil.walk_packages(pixelproof.__path__, "pixelproof.") if m.name not in skip]
+    for name in names:
+        importlib.import_module(name)
+    assert len(names) >= 15
